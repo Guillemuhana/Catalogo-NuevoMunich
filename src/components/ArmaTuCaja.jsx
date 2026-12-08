@@ -372,12 +372,12 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
   return (
     <motion.div id="arma-tu-caja" role="dialog" aria-modal aria-label="Armá tu caja de productos" data-lenis-prevent
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .4 }}
-      className="fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-humo partido:grid partido:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] partido:overflow-hidden">
+      className={`fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-humo partido:grid partido:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] partido:overflow-hidden ${empresarial ? 'lg:partido:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]' : ''}`}>
 
       {/* Mesa: la caja es la protagonista. Arriba y fija en celular; mitad izquierda a pantalla completa en compu. */}
       <Mesa total={total} importe={importe} empresarial={empresarial} cerrando={cerrando} onCerrar={onCerrar} onPedir={pedir} onVaciar={() => setCaja([])}>
         {empresarial ? (
-          <figure className="flex flex-col items-center justify-center gap-2 px-4 text-center">
+          <figure className="flex flex-col items-center justify-center gap-2 px-4 text-center lg:px-0">
             {modeloEmpresarial === 0 ? (
               <div className="relative aspect-video w-full">
                 <img src="/img/marca/caja-empresarial-standard.webp" alt="Caja empresarial Standard negra abierta, con ilustraciones y el logo rojo de Nuevo Munich"
@@ -599,8 +599,8 @@ function Mesa({ children, total, importe, empresarial, cerrando, onCerrar, onPed
         </div>
 
         {/* La caja, lo más grande posible según el lugar disponible */}
-        <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 lg:px-8 lg:landscape:px-0 partido:pb-[4.5rem] lg:pb-24" style={{ containerType: 'size' }}>
-          <div className="w-[min(100cqw,108cqh)] -translate-y-7 partido:w-[min(100cqw,100cqh)] partido:translate-y-0 lg:landscape:w-[min(100cqw,114cqh)]">
+        <div className={`relative flex min-h-0 flex-1 items-center justify-center px-2 lg:px-8 lg:landscape:px-0 partido:pb-[4.5rem] lg:pb-24 ${empresarial ? 'lg:partido:px-6 lg:partido:pb-4' : ''}`} style={{ containerType: 'size' }}>
+          <div className={`w-[min(100cqw,108cqh)] -translate-y-7 partido:w-[min(100cqw,100cqh)] partido:translate-y-0 lg:landscape:w-[min(100cqw,114cqh)] ${empresarial ? 'lg:partido:w-[min(100cqw,calc((100cqh_-_3rem)*1.5))]' : ''}`}>
             {children}
           </div>
         </div>
