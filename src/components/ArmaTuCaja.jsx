@@ -377,9 +377,9 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
       {/* Mesa: la caja es la protagonista. Arriba y fija en celular; mitad izquierda a pantalla completa en compu. */}
       <Mesa total={total} importe={importe} empresarial={empresarial} cerrando={cerrando} onCerrar={onCerrar} onPedir={pedir} onVaciar={() => setCaja([])}>
         {empresarial ? (
-          <figure className="flex w-full min-w-0 flex-col items-center justify-center gap-2 px-4 text-center lg:px-0">
+          <figure className="flex w-full min-w-0 flex-col items-center justify-center gap-2 px-4 text-center max-md:portrait:overflow-x-clip max-md:portrait:px-0 lg:px-0">
             {modeloEmpresarial === 0 ? (
-              <div className="relative aspect-video w-full">
+              <div className="relative aspect-video w-full max-md:portrait:w-[min(112%,calc((100cqh_-_3rem)*16/9))]">
                 <img src="/img/marca/caja-empresarial-standard.webp" alt="Caja empresarial Standard negra abierta, con ilustraciones y el logo rojo de Nuevo Munich"
                   width="1280" height="720" decoding="async" className="block h-full w-full" />
                 <motion.div aria-hidden className="pointer-events-none absolute inset-x-[12%] top-[45%] bottom-[21%] grid grid-cols-[0.8fr_1.1fr_1.15fr_1.15fr_0.8fr] items-end"
@@ -394,7 +394,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
                 </motion.div>
               </div>
             ) : (
-              <div className="relative aspect-[3/2] w-full">
+              <div className="relative aspect-[3/2] w-full max-md:portrait:w-[min(112%,calc((100cqh_-_3rem)*1.5))]">
                 <img src={modeloEmpresarial === 1 ? '/img/marca/caja-empresarial-madera.webp' : '/img/marca/caja-empresarial-premium.webp'}
                   alt={modeloEmpresarial === 1 ? 'Caja de madera con tapa de vidrio y tres compartimentos' : 'Caja Premium de madera con tapa de vidrio y siete compartimentos'}
                   width="1200" height="800" decoding="async" className="block h-full w-full rounded-lg" />
@@ -558,7 +558,7 @@ function Mesa({ children, total, importe, empresarial, cerrando, onCerrar, onPed
   return (
     <div className="sticky top-0 z-20 partido:relative partido:h-svh">
       <div onPointerMove={mover} onPointerLeave={() => { mx.set(0); my.set(0) }}
-        className="relative flex h-[46svh] min-h-[300px] flex-col bg-cover bg-center shadow-[0_20px_40px_-10px_rgba(0,0,0,.8)] partido:h-full"
+        className={`relative flex h-[46svh] min-h-[300px] flex-col bg-cover bg-center shadow-[0_20px_40px_-10px_rgba(0,0,0,.8)] partido:h-full ${empresarial ? 'max-md:portrait:h-[min(52svh,30rem)] max-md:portrait:min-h-[330px]' : ''}`}
         style={{ backgroundImage: `url(${marca.madera})` }}>
         {/* Viñeta, luz cálida que sigue al mouse y polvo en el aire */}
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -600,7 +600,7 @@ function Mesa({ children, total, importe, empresarial, cerrando, onCerrar, onPed
 
         {/* La caja, lo más grande posible según el lugar disponible */}
         <div className={`relative flex min-h-0 flex-1 items-center justify-center px-2 lg:px-8 lg:landscape:px-0 partido:pb-[4.5rem] lg:pb-24 ${empresarial ? 'lg:partido:px-4 lg:partido:pb-0' : ''}`} style={{ containerType: 'size' }}>
-          <div className={`w-[min(100cqw,108cqh)] -translate-y-7 partido:w-[min(100cqw,100cqh)] partido:translate-y-0 lg:landscape:w-[min(100cqw,114cqh)] ${empresarial ? 'lg:partido:w-[min(100cqw,55rem,calc((100cqh_-_3rem)*1.5))]' : ''}`}>
+          <div className={`w-[min(100cqw,108cqh)] -translate-y-7 partido:w-[min(100cqw,100cqh)] partido:translate-y-0 lg:landscape:w-[min(100cqw,114cqh)] ${empresarial ? 'max-md:portrait:w-[min(100cqw,155cqh)] max-md:portrait:translate-y-0 lg:partido:w-[min(100cqw,55rem,calc((100cqh_-_3rem)*1.5))]' : ''}`}>
             {children}
           </div>
         </div>
