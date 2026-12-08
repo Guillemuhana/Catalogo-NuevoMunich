@@ -1,16 +1,26 @@
 import { AnimatePresence, motion, useAnimate, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Award, BadgeCheck, Minus, PackageCheck, Plus, Star, ThumbsUp, Trash2 } from 'lucide-react'
+import { ArrowLeft, Award, BadgeCheck, Minus, PackageCheck, Plus, Star, ThumbsUp, Trash2, Wine } from 'lucide-react'
 import { fotosDe, miniatura } from '../lib/data'
 import { pesos, precioCaja } from '../lib/preciosCaja'
 import { marca } from '../data/seed'
 import recortes from '../data/recortes.json'
 import { Beneficios } from './Estilo'
-import CajaRegalo, { opcionesCajaEmpresarial } from './CajaRegalo'
+import CajaRegalo, { embutidosCajaMadera, opcionesCajaEmpresarial, salameCajaMadera } from './CajaRegalo'
 
 const CLAVE = 'nm-caja-v1'
 const conRecorte = new Set(recortes)
 const foto = (p) => (conRecorte.has(p.slug) ? `img/caja/${p.slug}.webp` : miniatura(fotosDe(p)[0]))
+
+const compartimentosPremium = [
+  { left: '19%', top: '41%', width: '10%', height: '28%' },
+  { left: '33%', top: '42%', width: '7%', height: '27%' },
+  { left: '43%', top: '43%', width: '13%', height: '10%' },
+  { left: '43%', top: '55%', width: '13%', height: '14%' },
+  { left: '59%', top: '42%', width: '9%', height: '27%' },
+  { left: '71%', top: '42%', width: '10%', height: '27%' },
+  { left: '47.5%', top: '61.5%', width: '5%', height: '23%', rotate: '90deg' },
+]
 
 // Lugares dentro de la caja: primero la fila del fondo, después las de adelante.
 // y = dónde apoya la base del producto (en % del alto del escenario).
@@ -306,6 +316,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
   const [cerrando, setCerrando] = useState(false)
   const [empresarial, setEmpresarial] = useState(false)
   const [modeloEmpresarial, setModeloEmpresarial] = useState(0)
+  const [embutidoMadera, setEmbutidoMadera] = useState(embutidosCajaMadera[0].slug)
   const modeloCaja = empresarial ? opcionesCajaEmpresarial[modeloEmpresarial].nombre : undefined
   const escenario = useRef(null)
   const desde = useRef({})
@@ -367,7 +378,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
       <Mesa total={total} importe={importe} empresarial={empresarial} cerrando={cerrando} onCerrar={onCerrar} onPedir={pedir} onVaciar={() => setCaja([])}>
         {empresarial ? (
           <figure className="flex flex-col items-center justify-center gap-2 px-4 text-center">
-            {modeloEmpresarial === 0 && (
+            {modeloEmpresarial === 0 ? (
               <div className="relative aspect-video w-full">
                 <img src="/img/marca/caja-empresarial-standard.webp" alt="Caja empresarial Standard negra abierta, con ilustraciones y el logo rojo de Nuevo Munich"
                   width="1280" height="720" decoding="async" className="block h-full w-full" />
@@ -381,6 +392,27 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
                     ))}
                   </AnimatePresence>
                 </motion.div>
+              </div>
+            ) : (
+              <div className="relative aspect-[3/2] w-full">
+                <img src={modeloEmpresarial === 1 ? '/img/marca/caja-empresarial-madera.webp' : '/img/marca/caja-empresarial-premium.webp'}
+                  alt={modeloEmpresarial === 1 ? 'Caja de madera con tapa de vidrio y tres compartimentos' : 'Caja Premium de madera con tapa de vidrio y siete compartimentos'}
+                  width="1200" height="800" decoding="async" className="block h-full w-full rounded-lg" />
+                {modeloEmpresarial === 1 ? (
+                  <div className="absolute inset-x-[19%] top-[45%] bottom-[24%] grid grid-cols-3 items-center gap-[5%]">
+                    <span className="flex flex-col items-center gap-1 text-[clamp(.55rem,1.2vw,.875rem)] font-bold text-[#441521]">
+                      <Wine aria-hidden className="h-auto w-1/3" /> Vino
+                    </span>
+                    {[salameCajaMadera.slug, embutidoMadera].map((slug) => porSlug[slug] && (
+                      <img key={slug} src={foto(porSlug[slug])} alt="" className="h-full min-h-0 w-full object-contain drop-shadow-md" />
+                    ))}
+                  </div>
+                ) : (
+                  opcionesCajaEmpresarial[2].surtido.map(({ slug }, indice) => porSlug[slug] && (
+                    <img key={slug} src={foto(porSlug[slug])} alt="" style={compartimentosPremium[indice]}
+                      className="absolute object-contain drop-shadow-md" />
+                  ))
+                )}
               </div>
             )}
             <figcaption className="font-display text-xl leading-tight text-crema sm:text-3xl">{modeloCaja}</figcaption>
@@ -422,7 +454,8 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
             )
           })}
         </div>
-        {empresarial ? <CajaRegalo seleccion={modeloEmpresarial} onSeleccion={setModeloEmpresarial} /> : (
+        {empresarial ? <CajaRegalo seleccion={modeloEmpresarial} onSeleccion={setModeloEmpresarial}
+          embutido={embutidoMadera} onEmbutido={setEmbutidoMadera} /> : (
           <>
 
         {/* Filtros fijos arriba mientras se recorre la lista */}

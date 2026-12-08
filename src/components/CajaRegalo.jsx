@@ -1,5 +1,4 @@
 import { ArrowUpRight } from 'lucide-react'
-import { useState } from 'react'
 import { linkWhatsApp } from '../lib/usePedido'
 import MercadoPagoDemo from './MercadoPagoDemo'
 
@@ -11,6 +10,12 @@ const surtidoStandard = [
   { nombre: 'Cracovia', slug: 'especialidades-cracovia' },
 ]
 
+export const embutidosCajaMadera = [
+  surtidoStandard[1],
+  { nombre: 'Lomo', slug: surtidoStandard[3].slug },
+]
+export const salameCajaMadera = surtidoStandard[0]
+
 export const opcionesCajaEmpresarial = [
   { nombre: 'Caja Navideña Standard', contenido: 'Contiene 5 productos.', surtido: surtidoStandard },
   { nombre: 'Caja Navideña de madera con tapa de vidrio', contenido: 'Contiene un vino de calidad, un salame y un embutido (bondiola o lomo).' },
@@ -21,10 +26,13 @@ export const opcionesCajaEmpresarial = [
   ] },
 ]
 
-export default function CajaRegalo({ seleccion, onSeleccion }) {
-  const [embutido, setEmbutido] = useState('Bondiola')
+export default function CajaRegalo({ seleccion, onSeleccion, embutido, onEmbutido }) {
   const opcion = opcionesCajaEmpresarial[seleccion]
-  const surtido = opcion.surtido?.map(({ nombre }) => nombre) ?? ['Vino de calidad', 'Salame tipo Colonia', embutido]
+  const surtido = opcion.surtido?.map(({ nombre }) => nombre) ?? [
+    'Vino de calidad',
+    salameCajaMadera.nombre,
+    embutidosCajaMadera.find(({ slug }) => slug === embutido).nombre,
+  ]
   const consultaRegalo = linkWhatsApp(
     `¡Hola, Nuevo Munich! Me interesa la opción ${seleccion + 1}, ${opcion.nombre}, con ${surtido.join(', ')}. ¿Me confirman el contenido, precio y disponibilidad?`,
   )
@@ -50,10 +58,9 @@ export default function CajaRegalo({ seleccion, onSeleccion }) {
       {seleccion === 1 && (
         <label className="mt-4 block text-sm font-bold text-crema">
           Elegí el embutido
-          <select value={embutido} onChange={(e) => setEmbutido(e.target.value)}
+          <select value={embutido} onChange={(e) => onEmbutido(e.target.value)}
             className="mt-1 block min-h-11 w-full rounded-lg border border-crema/30 bg-humo px-3 text-crema">
-            <option>Bondiola</option>
-            <option>Lomo</option>
+            {embutidosCajaMadera.map(({ nombre, slug }) => <option key={slug} value={slug}>{nombre}</option>)}
           </select>
         </label>
       )}
