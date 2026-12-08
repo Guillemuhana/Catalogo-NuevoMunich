@@ -75,7 +75,7 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
   const nuevoPedido = () => { vaciar(); setEnviado(false); onCerrar() }
   const link = linkWhatsApp(mensajePedido(items, c), marca.whatsappBot)
   const tieneCaja = items.some((i) => i.deCaja)
-  const hayEmpresarial = items.some((i) => i.modeloCaja)
+  const hayEmpresarial = items.some((i) => i.surtidoCaja || i.modeloCaja)
   const importeCaja = subtotalCaja(items)
 
   return (
@@ -117,9 +117,10 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
                           : <span className="font-display text-2xl text-munich">{i.nombre[0]}</span>}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm text-crema">{i.nombre}</p>
+                        <p className={`text-sm text-crema ${i.surtidoCaja ? '' : 'truncate'}`}>{i.nombre}</p>
                         {i.presentacion && <p className="text-xs text-crema/45">{i.presentacion}</p>}
                         {i.modeloCaja && <p className="text-xs text-crema/75">{i.modeloCaja}</p>}
+                        {i.surtidoCaja && <p className="mt-1 text-xs text-crema/75">{i.surtidoCaja.join(', ')}</p>}
                         {i.deCaja && <p className="text-xs text-oro">{pesos(precioCaja(i.slug))} por unidad · {pesos(precioCaja(i.slug) * i.cantidad)}</p>}
                       </div>
                       <div className="flex items-center rounded-full border border-white/10">
@@ -200,15 +201,23 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
                   <span>{hayEmpresarial ? 'Subtotal de productos' : items.every((i) => i.deCaja) ? c.entrega === 'Delivery' ? 'Total de productos' : 'Total a pagar' : 'Subtotal de la caja'}</span>
                   <span className="text-2xl text-oro tabular-nums">{pesos(importeCaja)}</span>
                 </div>
-                {c.entrega === 'Delivery' && <p className="text-xs text-crema/70">Costo de envío a confirmar por WhatsApp.</p>}
-                {hayEmpresarial && <p className="text-xs text-crema/70">Precio final de la caja empresarial a confirmar.</p>}
               </div>
             )}
+            {(tieneCaja || hayEmpresarial) && c.entrega === 'Delivery' && <p className="text-xs text-crema/70">Costo de envío a confirmar por WhatsApp.</p>}
+            {hayEmpresarial && <p className="text-xs text-crema/70">Precio final de la caja empresarial a confirmar.</p>}
             <a href={link} onClick={enviar} target="_blank" rel="noreferrer"
               className="flex h-14 items-center justify-center gap-2 rounded-full bg-[#25D366] text-sm font-bold tracking-[.12em] text-humo uppercase transition hover:brightness-110">
               <MessageCircle size={18} /> Enviar pedido por WhatsApp
             </a>
-            {tieneCaja && (
+            {hayEmpresarial ? (
+              <div className="flex justify-center">
+                <button type="button" disabled
+                  className="inline-flex min-h-11 cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[#73d4ff]/40 px-4 py-2 text-sm font-bold text-[#a7e5ff]/85">
+                  <img src="/img/marca/mercado-pago.svg" alt="" width="26" height="26" />
+                  Pagar con Mercado Pago
+                </button>
+              </div>
+            ) : tieneCaja && (
               <div className="flex justify-center">
                 <MercadoPagoDemo concepto="Caja armada Nuevo Munich" importe={importeCaja}
                   alcance={c.entrega === 'Delivery' ? 'Solo productos de la caja. Envío a confirmar.' : 'Solo productos de la caja.'} />

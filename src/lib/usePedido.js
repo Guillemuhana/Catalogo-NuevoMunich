@@ -16,12 +16,12 @@ export function usePedido() {
 
   const id = (slug, pres) => `${slug}::${pres || ''}`
 
-  const agregar = (producto, presentacion, cantidad = 1, { deCaja = false, modeloCaja } = {}) =>
+  const agregar = (producto, presentacion, cantidad = 1, { deCaja = false } = {}) =>
     setItems((prev) => {
-      const k = id(producto.slug, presentacion) + (deCaja ? '::caja' : '') + (modeloCaja ? `::${modeloCaja}` : '')
+      const k = id(producto.slug, presentacion) + (deCaja ? '::caja' : '')
       const ex = prev.find((i) => i.id === k)
       if (ex) return prev.map((i) => (i.id === k ? { ...i, cantidad: i.cantidad + cantidad } : i))
-      return [...prev, { id: k, slug: producto.slug, nombre: producto.nombre, categoria: producto.categoria, imagen_url: producto.imagen_url, presentacion, cantidad, deCaja, modeloCaja }]
+      return [...prev, { id: k, slug: producto.slug, nombre: producto.nombre, categoria: producto.categoria, imagen_url: producto.imagen_url, presentacion, cantidad, deCaja, surtidoCaja: producto.surtidoCaja }]
     })
 
   const cambiar = (k, delta) =>
@@ -44,17 +44,22 @@ export function mensajePedido(items, { nombre = '', email = '', telefono = '', t
     .slice()
     .sort((a, b) => a.orden - b.orden)
     .map((c) => ({ titulo: c.nombre, lista: items.filter((i) => i.categoria === c.slug) }))
-  const otros = items.filter((i) => !categorias.some((c) => c.slug === i.categoria))
+  const cajas = items.filter((i) => i.surtidoCaja)
+  if (cajas.length) grupos.push({ titulo: 'Cajas empresariales', lista: cajas })
+  const otros = items.filter((i) => !i.surtidoCaja && !categorias.some((c) => c.slug === i.categoria))
   if (otros.length) grupos.push({ titulo: 'Otros', lista: otros })
 
   const detalle = grupos
     .filter((g) => g.lista.length)
-    .map((g) => `*${g.titulo.toUpperCase()}*\n${g.lista.map((i) => `• ${i.cantidad} × ${i.nombre}${i.presentacion ? ` (${i.presentacion})` : ''}${i.modeloCaja ? ` · ${i.modeloCaja}` : ''}${i.deCaja ? ` · ${pesos(precioCaja(i.slug) * i.cantidad)}` : ''}`).join('\n')}`)
+    .map((g) => `*${g.titulo.toUpperCase()}*\n${g.lista.map((i) => {
+      if (i.surtidoCaja) return `• ${i.cantidad} × ${i.nombre}\n  Contenido: ${i.surtidoCaja.join(', ')}`
+      return `• ${i.cantidad} × ${i.nombre}${i.presentacion ? ` (${i.presentacion})` : ''}${i.modeloCaja ? ` · ${i.modeloCaja}` : ''}${i.deCaja ? ` · ${pesos(precioCaja(i.slug) * i.cantidad)}` : ''}`
+    }).join('\n')}`)
     .join('\n\n')
 
   const unidades = items.reduce((a, i) => a + i.cantidad, 0)
   const soloCaja = items.length > 0 && items.every((i) => i.deCaja)
-  const hayEmpresarial = items.some((i) => i.modeloCaja)
+  const hayEmpresarial = cajas.length > 0 || items.some((i) => i.modeloCaja)
   const etiquetaImporte = hayEmpresarial ? 'Subtotal de productos de las cajas' : soloCaja ? (entrega === 'Delivery' ? 'Total de productos' : 'Total a pagar') : 'Subtotal de la caja'
   const t = (v) => String(v || '').trim()
   const lineas = [
@@ -73,7 +78,7 @@ export function mensajePedido(items, { nombre = '', email = '', telefono = '', t
     `🧾 *Total:* ${unidades} ${unidades === 1 ? 'unidad' : 'unidades'} en ${items.length} ${items.length === 1 ? 'producto' : 'productos'}`,
     items.some((i) => i.deCaja) && `*${etiquetaImporte}:* ${pesos(subtotalCaja(items))}`,
     hayEmpresarial && 'Precio final de la caja empresarial a confirmar.',
-    items.some((i) => i.deCaja) && entrega === 'Delivery' && 'Costo de envío a confirmar.',
+    (hayEmpresarial || items.some((i) => i.deCaja)) && entrega === 'Delivery' && 'Costo de envío a confirmar.',
     t(comentario) ? `📝 *Comentarios:* ${t(comentario)}` : false,
     '',
     soloCaja ? '¿Me confirman disponibilidad? Gracias.' : '¿Me confirman disponibilidad y precio? Gracias.',

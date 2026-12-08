@@ -310,7 +310,7 @@ function Escenario({ unidades, total, cerrando, escenarioRef, desde }) {
 }
 
 // Pantalla aparte, fuera del inicio: se abre desde el botón "Armá tu caja" del costado.
-export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar }) {
+export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpresarial, onCerrar }) {
   const [caja, setCaja] = useState(leer)
   const [filtro, setFiltro] = useState('todos')
   const [cerrando, setCerrando] = useState(false)
@@ -455,7 +455,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
           })}
         </div>
         {empresarial ? <CajaRegalo seleccion={modeloEmpresarial} onSeleccion={setModeloEmpresarial}
-          embutido={embutidoMadera} onEmbutido={setEmbutidoMadera} /> : (
+          embutido={embutidoMadera} onEmbutido={setEmbutidoMadera} onPedir={onPedirEmpresarial} /> : (
           <>
 
         {/* Filtros fijos arriba mientras se recorre la lista */}

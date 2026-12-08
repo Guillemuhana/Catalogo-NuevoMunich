@@ -1,5 +1,4 @@
 import { ArrowUpRight } from 'lucide-react'
-import { linkWhatsApp } from '../lib/usePedido'
 
 const surtidoStandard = [
   { nombre: 'Salame tipo Colonia', slug: 'salames-salame-tipo-colonia' },
@@ -16,25 +15,28 @@ export const embutidosCajaMadera = [
 export const salameCajaMadera = surtidoStandard[0]
 
 export const opcionesCajaEmpresarial = [
-  { nombre: 'Caja Navideña Standard', contenido: 'Contiene 5 productos.', surtido: surtidoStandard },
-  { nombre: 'Caja Navideña de madera con tapa de vidrio', contenido: 'Contiene un vino de calidad, un salame y un embutido (bondiola o lomo).' },
-  { nombre: 'Caja Navideña Premium de madera con tapa de vidrio', contenido: 'Contiene 7 productos.', surtido: [
+  { id: 'standard', nombre: 'Caja Navideña Standard', contenido: 'Contiene 5 productos.', surtido: surtidoStandard },
+  { id: 'madera', nombre: 'Caja Navideña de madera con tapa de vidrio', contenido: 'Contiene un vino de calidad, un salame y un embutido (bondiola o lomo).' },
+  { id: 'premium', nombre: 'Caja Navideña Premium de madera con tapa de vidrio', contenido: 'Contiene 7 productos.', surtido: [
     ...surtidoStandard,
     { nombre: 'Kassler', slug: 'especialidades-kassler' },
     { nombre: 'Panceta horneada y ahumada', slug: 'especialidades-panceta-horneada-y-ahumada' },
   ] },
 ]
 
-export default function CajaRegalo({ seleccion, onSeleccion, embutido, onEmbutido }) {
+export default function CajaRegalo({ seleccion, onSeleccion, embutido, onEmbutido, onPedir }) {
   const opcion = opcionesCajaEmpresarial[seleccion]
   const surtido = opcion.surtido?.map(({ nombre }) => nombre) ?? [
     'Vino de calidad',
     salameCajaMadera.nombre,
     embutidosCajaMadera.find(({ slug }) => slug === embutido).nombre,
   ]
-  const consultaRegalo = linkWhatsApp(
-    `¡Hola, Nuevo Munich! Quiero realizar un pedido de la opción ${seleccion + 1}, ${opcion.nombre}, con ${surtido.join(', ')}. ¿Me confirman el contenido, precio y disponibilidad?`,
-  )
+  const pedir = () => onPedir({
+    slug: `caja-empresarial-${opcion.id}${opcion.id === 'madera' ? `-${embutido}` : ''}`,
+    nombre: opcion.nombre,
+    imagen_url: `img/marca/caja-empresarial-${opcion.id}.webp`,
+    surtidoCaja: surtido,
+  })
 
   return (
     <section aria-label="Opciones de caja empresarial" className="mt-4 rounded-2xl border border-oro/25 bg-[#211714] p-4">
@@ -68,14 +70,9 @@ export default function CajaRegalo({ seleccion, onSeleccion, embutido, onEmbutid
         {surtido.map((nombre) => <li key={nombre}>{nombre}</li>)}
       </ul>
       <div className="mt-6 flex flex-wrap gap-3">
-        <a href={consultaRegalo} target="_blank" rel="noreferrer"
+        <button type="button" onClick={pedir}
           className="inline-flex min-h-11 items-center gap-2 rounded-full bg-oro px-5 py-3 text-sm font-bold text-humo transition hover:bg-crema focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oro">
           Realizar pedido <ArrowUpRight size={17} aria-hidden />
-        </a>
-        <button type="button" disabled
-          className="inline-flex min-h-11 cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[#73d4ff]/40 px-4 py-2 text-sm font-bold text-[#a7e5ff]/85">
-          <img src="/img/marca/mercado-pago.svg" alt="" width="26" height="26" />
-          Pagar con Mercado Pago
         </button>
       </div>
     </section>

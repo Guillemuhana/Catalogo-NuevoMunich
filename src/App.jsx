@@ -118,11 +118,17 @@ export default function App() {
   }, [pedido])
 
   // La caja armada pasa entera al pedido y se abre para completar los datos
-  const pedirCaja = useCallback((lineas, modeloCaja) => {
-    lineas.forEach((l) => pedido.agregar(l.producto, l.presentacion, l.cantidad, { deCaja: true, modeloCaja }))
+  const pedirCaja = useCallback((lineas) => {
+    lineas.forEach((l) => pedido.agregar(l.producto, l.presentacion, l.cantidad, { deCaja: true }))
     setVerCaja(false)
     setVerPedido(true)
   }, [pedido])
+
+  const pedirCajaEmpresarial = (caja) => {
+    pedido.agregar(caja)
+    setVerCaja(false)
+    setVerPedido(true)
+  }
 
   useEffect(() => {
     if (!toast) return
@@ -187,7 +193,8 @@ export default function App() {
       )}
 
       <AnimatePresence>
-        {data && verCaja && <ArmaTuCaja key="caja" categorias={categorias} productos={productos} onPedir={pedirCaja} onCerrar={cerrarCaja} />}
+        {data && verCaja && <ArmaTuCaja key="caja" categorias={categorias} productos={productos} onPedir={pedirCaja}
+          onPedirEmpresarial={pedirCajaEmpresarial} onCerrar={cerrarCaja} />}
       </AnimatePresence>
       <AnimatePresence>{verPedido && <PedidoDrawer key="pedido" pedido={pedido} onCerrar={() => setVerPedido(false)} />}</AnimatePresence>
       <AnimatePresence>
