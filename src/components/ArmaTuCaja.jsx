@@ -521,7 +521,7 @@ function Mesa({ children, total, importe, cerrando, onCerrar, onPedir, onVaciar 
 
         {/* La caja, lo más grande posible según el lugar disponible */}
         <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 lg:px-8 lg:landscape:px-0 partido:pb-[4.5rem] lg:pb-24" style={{ containerType: 'size' }}>
-          <div className="w-[min(100cqw,100cqh)] -translate-y-5 partido:translate-y-0 lg:landscape:w-[min(100cqw,114cqh)]">
+          <div className="w-[min(100cqw,108cqh)] -translate-y-7 partido:w-[min(100cqw,100cqh)] partido:translate-y-0 lg:landscape:w-[min(100cqw,114cqh)]">
             {children}
           </div>
         </div>
