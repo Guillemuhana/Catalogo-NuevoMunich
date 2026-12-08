@@ -6,6 +6,7 @@ import { pesos, precioCaja } from '../lib/preciosCaja'
 import { marca } from '../data/seed'
 import recortes from '../data/recortes.json'
 import { Beneficios } from './Estilo'
+import CajaRegalo from './CajaRegalo'
 
 const CLAVE = 'nm-caja-v1'
 const conRecorte = new Set(recortes)
@@ -303,12 +304,15 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
   const [caja, setCaja] = useState(leer)
   const [filtro, setFiltro] = useState('todos')
   const [cerrando, setCerrando] = useState(false)
+  const [empresarial, setEmpresarial] = useState(false)
   const escenario = useRef(null)
   const desde = useRef({})
 
   // El bloqueo del scroll de fondo lo maneja App (hayOverlay)
   useEffect(() => {
-    const k = (e) => e.key === 'Escape' && onCerrar()
+    const k = (e) => {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) onCerrar()
+    }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [onCerrar])
@@ -354,15 +358,23 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
   return (
     <motion.div id="arma-tu-caja" role="dialog" aria-modal aria-label="Armá tu caja de productos" data-lenis-prevent
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .4 }}
-      className="fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-humo partido:grid partido:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] partido:overflow-hidden">
+      className={`fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-humo ${empresarial ? '' : 'partido:grid partido:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] partido:overflow-hidden'}`}>
 
       {/* Mesa: la caja es la protagonista. Arriba y fija en celular; mitad izquierda a pantalla completa en compu. */}
-      <Mesa total={total} importe={importe} cerrando={cerrando} onCerrar={onCerrar} onPedir={pedir} onVaciar={() => setCaja([])}>
-        <Escenario unidades={unidades} total={total} cerrando={cerrando} escenarioRef={escenario} desde={desde} />
-      </Mesa>
+      {!empresarial && (
+        <Mesa total={total} importe={importe} cerrando={cerrando} onCerrar={onCerrar} onPedir={pedir} onVaciar={() => setCaja([])}>
+          <Escenario unidades={unidades} total={total} cerrando={cerrando} escenarioRef={escenario} desde={desde} />
+        </Mesa>
+      )}
 
       {/* Productos para elegir */}
-      <div data-lenis-prevent className="@container relative min-w-0 bg-[radial-gradient(ellipse_100%_16rem_at_top,#1d3429,transparent)] px-4 pt-6 pb-28 sm:px-6 partido:h-svh partido:overflow-y-auto partido:overscroll-contain lg:px-10 lg:pt-10 partido:pb-12 bajo:pt-3">
+      <div data-lenis-prevent className={`@container relative min-w-0 bg-[radial-gradient(ellipse_100%_16rem_at_top,#1d3429,transparent)] px-4 pt-6 sm:px-6 lg:px-10 lg:pt-10 ${empresarial ? 'mx-auto max-w-6xl pb-12' : 'pb-28 partido:h-svh partido:overflow-y-auto partido:overscroll-contain partido:pb-12 bajo:pt-3'}`}>
+        {empresarial && (
+          <button type="button" onClick={onCerrar} className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-crema">
+            <ArrowLeft size={18} aria-hidden /> Volver al catálogo
+          </button>
+        )}
+        {!empresarial && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .45 }}
           className="relative isolate grid grid-cols-[minmax(0,1fr)_clamp(3.5rem,21cqi,7rem)] items-start gap-2.5 py-1 @min-[40rem]:grid-cols-[minmax(0,1fr)_clamp(7rem,20cqi,11rem)] @min-[40rem]:items-center @min-[40rem]:gap-4">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_28%_55%,#c8102e25,transparent_68%)]" />
@@ -380,6 +392,22 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
           <img src="/img/pino-caja.webp" alt="" width="440" height="442" decoding="async"
             className="pointer-events-none block h-auto w-full drop-shadow-[0_12px_16px_#0008]" />
         </motion.div>
+        )}
+
+        <div role="group" aria-label="Tipo de caja" className="mt-4 flex flex-wrap gap-2">
+          {['Caja clásica', 'Caja empresarial'].map((nombre, indice) => {
+            const esEmpresarial = indice === 1
+            return (
+              <button key={nombre} type="button" disabled={cerrando} aria-pressed={empresarial === esEmpresarial}
+                onClick={() => setEmpresarial(esEmpresarial)}
+                className={`min-h-11 rounded-full border px-4 text-sm font-bold transition disabled:opacity-50 ${empresarial === esEmpresarial ? 'border-oro bg-oro text-humo' : 'border-crema/30 text-crema hover:border-oro'}`}>
+                {nombre}
+              </button>
+            )
+          })}
+        </div>
+        {empresarial ? <CajaRegalo /> : (
+          <>
 
         {/* Filtros fijos arriba mientras se recorre la lista */}
         <div className="sticky top-[max(46svh,300px)] z-10 -mx-4 mt-4 bajo:mt-2 bg-humo/90 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 partido:top-0 lg:-mx-10 lg:px-10 bajo:py-2">
@@ -448,6 +476,8 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
           { icono: Star, texto: 'Variedad de fiambres' },
           { icono: ThumbsUp, texto: 'Sabor incomparable' },
         ]} />
+          </>
+        )}
       </div>
     </motion.div>
   )

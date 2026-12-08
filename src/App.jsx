@@ -16,7 +16,6 @@ import Negocios from './components/Negocios'
 import Footer from './components/Footer'
 import Clasicos from './components/Clasicos'
 import ArmaTuCaja from './components/ArmaTuCaja'
-import CajaRegalo from './components/CajaRegalo'
 import Recetas from './components/Recetas'
 import NuevoEnvase from './components/NuevoEnvase'
 import Instagram, { PestanaInstagram } from './components/Instagram'
@@ -154,7 +153,6 @@ export default function App() {
         <LayoutGroup>
           <Hero />
           <Marquee items={categorias.map((c) => c.nombre)} />
-          <CajaRegalo />
           <Categorias categorias={categorias} />
           <CatalogoPdf />
           <NuevoEnvase producto={productos.find((p) => p.nuevo)} onAbrir={setAbierto} />
