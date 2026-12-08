@@ -1,6 +1,5 @@
 import { ArrowUpRight } from 'lucide-react'
 import { linkWhatsApp } from '../lib/usePedido'
-import MercadoPagoDemo from './MercadoPagoDemo'
 
 const surtidoStandard = [
   { nombre: 'Salame tipo Colonia', slug: 'salames-salame-tipo-colonia' },
@@ -34,7 +33,7 @@ export default function CajaRegalo({ seleccion, onSeleccion, embutido, onEmbutid
     embutidosCajaMadera.find(({ slug }) => slug === embutido).nombre,
   ]
   const consultaRegalo = linkWhatsApp(
-    `¡Hola, Nuevo Munich! Me interesa la opción ${seleccion + 1}, ${opcion.nombre}, con ${surtido.join(', ')}. ¿Me confirman el contenido, precio y disponibilidad?`,
+    `¡Hola, Nuevo Munich! Quiero realizar un pedido de la opción ${seleccion + 1}, ${opcion.nombre}, con ${surtido.join(', ')}. ¿Me confirman el contenido, precio y disponibilidad?`,
   )
 
   return (
@@ -71,9 +70,13 @@ export default function CajaRegalo({ seleccion, onSeleccion, embutido, onEmbutid
       <div className="mt-6 flex flex-wrap gap-3">
         <a href={consultaRegalo} target="_blank" rel="noreferrer"
           className="inline-flex min-h-11 items-center gap-2 rounded-full bg-oro px-5 py-3 text-sm font-bold text-humo transition hover:bg-crema focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oro">
-          Consultar por WhatsApp <ArrowUpRight size={17} aria-hidden />
+          Realizar pedido <ArrowUpRight size={17} aria-hidden />
         </a>
-        <MercadoPagoDemo concepto={opcion.nombre} importe={25000} importeDeEjemplo />
+        <button type="button" disabled
+          className="inline-flex min-h-11 cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[#73d4ff]/40 px-4 py-2 text-sm font-bold text-[#a7e5ff]/85">
+          <img src="/img/marca/mercado-pago.svg" alt="" width="26" height="26" />
+          Pagar con Mercado Pago
+        </button>
       </div>
     </section>
   )
