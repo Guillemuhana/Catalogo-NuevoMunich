@@ -22,7 +22,7 @@ import Instagram, { PestanaInstagram } from './components/Instagram'
 import CatalogoPdf from './components/CatalogoPdf'
 import PopupNovedad from './components/PopupNovedad'
 import { BotonBot, Manifiesto, Progreso } from './components/Efectos'
-import { cargarCatalogo, fotosDe, miniatura, normalizar } from './lib/data'
+import { cargarCatalogo, fotosDe, miniatura } from './lib/data'
 import { iniciarScroll, pausarScroll } from './lib/scroll'
 import { usePedido } from './lib/usePedido'
 import { marca } from './data/seed'
@@ -134,8 +134,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
     <div className="grain">
       <AnimatePresence>{intro && <Intro key="intro" />}</AnimatePresence>
-      <AnimatePresence>{!intro && verPopup && !verCaja && <PopupNovedad key="popup" onCerrar={cerrarPopup} onAbrir={setAbierto}
-        producto={productos.find((p) => normalizar(p.nombre).includes('pepperoni'))} />}</AnimatePresence>
+      <AnimatePresence>{data && !intro && verPopup && !verCaja && <PopupNovedad key="popup" onCerrar={cerrarPopup} onAbrirCaja={() => setVerCaja(true)} />}</AnimatePresence>
       <Progreso />
       {data && <BotonBot />}
       {data && <PestanaInstagram onCaja={() => setVerCaja(true)} />}
