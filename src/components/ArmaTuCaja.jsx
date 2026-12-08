@@ -442,13 +442,13 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
             className="pointer-events-none block h-auto w-full drop-shadow-[0_12px_16px_#0008]" />
         </motion.div>
 
-        <div role="group" aria-label="Tipo de caja" className="mt-4 flex flex-wrap gap-2">
+        <div role="group" aria-label="Tipo de caja" className="mx-auto mt-4 grid w-full max-w-md grid-cols-2 gap-2 sm:gap-3">
           {['Caja clásica', 'Caja empresarial'].map((nombre, indice) => {
             const esEmpresarial = indice === 1
             return (
               <button key={nombre} type="button" disabled={cerrando} aria-pressed={empresarial === esEmpresarial}
                 onClick={() => setEmpresarial(esEmpresarial)}
-                className={`min-h-11 rounded-full border px-4 text-sm font-bold transition disabled:opacity-50 ${empresarial === esEmpresarial ? 'border-oro bg-oro text-humo' : 'border-crema/30 text-crema hover:border-oro'}`}>
+                className={`flex min-h-11 min-w-0 items-center justify-center rounded-full border px-2 py-2 text-center text-sm leading-tight font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro disabled:opacity-50 sm:px-4 ${empresarial === esEmpresarial ? 'border-oro bg-oro text-humo' : 'border-crema/30 text-crema hover:border-oro'}`}>
                 {nombre}
               </button>
             )
