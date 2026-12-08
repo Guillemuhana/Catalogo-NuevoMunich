@@ -372,7 +372,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
   return (
     <motion.div id="arma-tu-caja" role="dialog" aria-modal aria-label="Armá tu caja de productos" data-lenis-prevent
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .4 }}
-      className={`fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-humo partido:grid partido:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] partido:overflow-hidden ${empresarial ? 'lg:partido:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]' : ''}`}>
+      className={`fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-humo partido:grid partido:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] partido:overflow-hidden ${empresarial ? 'lg:partido:grid-cols-[minmax(0,3fr)_minmax(20rem,1fr)]' : ''}`}>
 
       {/* Mesa: la caja es la protagonista. Arriba y fija en celular; mitad izquierda a pantalla completa en compu. */}
       <Mesa total={total} importe={importe} empresarial={empresarial} cerrando={cerrando} onCerrar={onCerrar} onPedir={pedir} onVaciar={() => setCaja([])}>
@@ -423,7 +423,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
       </Mesa>
 
       {/* Productos para elegir */}
-      <div data-lenis-prevent className="@container relative min-w-0 bg-[radial-gradient(ellipse_100%_16rem_at_top,#1d3429,transparent)] px-4 pt-6 pb-28 sm:px-6 partido:h-svh partido:overflow-y-auto partido:overscroll-contain lg:px-10 lg:pt-10 partido:pb-12 bajo:pt-3">
+      <div data-lenis-prevent className={`@container relative min-w-0 bg-[radial-gradient(ellipse_100%_16rem_at_top,#1d3429,transparent)] px-4 pt-6 pb-28 sm:px-6 partido:h-svh partido:overflow-y-auto partido:overscroll-contain lg:pt-10 partido:pb-12 bajo:pt-3 ${empresarial ? 'lg:px-6' : 'lg:px-10'}`}>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .45 }}
           className="relative isolate grid grid-cols-[minmax(0,1fr)_clamp(3.5rem,21cqi,7rem)] items-start gap-2.5 py-1 @min-[40rem]:grid-cols-[minmax(0,1fr)_clamp(7rem,20cqi,11rem)] @min-[40rem]:items-center @min-[40rem]:gap-4">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_28%_55%,#c8102e25,transparent_68%)]" />
@@ -585,7 +585,7 @@ function Mesa({ children, total, importe, empresarial, cerrando, onCerrar, onPed
         </div>
 
         {/* Barra superior sobre la mesa */}
-        <div className="relative z-10 flex items-center justify-between gap-3 px-4 pt-3 sm:px-6 lg:px-8 lg:pt-6">
+        <div className={`relative z-10 flex items-center justify-between gap-3 px-4 pt-3 sm:px-6 lg:px-8 lg:pt-6 ${empresarial ? 'lg:partido:[@media(max-height:780px)]:pt-2' : ''}`}>
           <button onClick={onCerrar}
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-black/35 px-4 text-sm text-crema backdrop-blur-md transition hover:border-crema/40">
             <ArrowLeft size={17} /> <span>Volver<span className="hidden sm:inline"> al catálogo</span></span>
@@ -594,12 +594,12 @@ function Mesa({ children, total, importe, empresarial, cerrando, onCerrar, onPed
             <span aria-hidden className="caja-logo-estela pointer-events-none absolute inset-0 -z-10">
               <img src={marca.logo} alt="" className="caja-logo-luz h-full w-full object-contain" />
             </span>
-            <img src={marca.logo} alt="Nuevo Munich" className="caja-logo h-11 w-auto sm:h-14 partido:h-16" />
+            <img src={marca.logo} alt="Nuevo Munich" className={`caja-logo h-11 w-auto sm:h-14 partido:h-16 ${empresarial ? 'lg:partido:[@media(max-height:780px)]:h-11' : ''}`} />
           </div>
         </div>
 
         {/* La caja, lo más grande posible según el lugar disponible */}
-        <div className={`relative flex min-h-0 flex-1 items-center justify-center px-2 lg:px-8 lg:landscape:px-0 partido:pb-[4.5rem] lg:pb-24 ${empresarial ? 'lg:partido:px-6 lg:partido:pb-4' : ''}`} style={{ containerType: 'size' }}>
+        <div className={`relative flex min-h-0 flex-1 items-center justify-center px-2 lg:px-8 lg:landscape:px-0 partido:pb-[4.5rem] lg:pb-24 ${empresarial ? 'lg:partido:px-4 lg:partido:pb-0' : ''}`} style={{ containerType: 'size' }}>
           <div className={`w-[min(100cqw,108cqh)] -translate-y-7 partido:w-[min(100cqw,100cqh)] partido:translate-y-0 lg:landscape:w-[min(100cqw,114cqh)] ${empresarial ? 'lg:partido:w-[min(100cqw,calc((100cqh_-_3rem)*1.5))]' : ''}`}>
             {children}
           </div>
