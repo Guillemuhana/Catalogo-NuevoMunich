@@ -75,6 +75,7 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
   const nuevoPedido = () => { vaciar(); setEnviado(false); onCerrar() }
   const link = linkWhatsApp(mensajePedido(items, c), marca.whatsappBot)
   const tieneCaja = items.some((i) => i.deCaja)
+  const hayEmpresarial = items.some((i) => i.modeloCaja)
   const importeCaja = subtotalCaja(items)
 
   return (
@@ -118,6 +119,7 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm text-crema">{i.nombre}</p>
                         {i.presentacion && <p className="text-xs text-crema/45">{i.presentacion}</p>}
+                        {i.modeloCaja && <p className="text-xs text-crema/75">{i.modeloCaja}</p>}
                         {i.deCaja && <p className="text-xs text-oro">{pesos(precioCaja(i.slug))} por unidad · {pesos(precioCaja(i.slug) * i.cantidad)}</p>}
                       </div>
                       <div className="flex items-center rounded-full border border-white/10">
@@ -195,10 +197,11 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
             {tieneCaja && (
               <div className="space-y-1 pb-2" aria-live="polite">
                 <div className="flex items-baseline justify-between gap-3 font-bold">
-                  <span>{items.every((i) => i.deCaja) ? c.entrega === 'Delivery' ? 'Total de productos' : 'Total a pagar' : 'Subtotal de la caja'}</span>
+                  <span>{hayEmpresarial ? 'Subtotal de productos' : items.every((i) => i.deCaja) ? c.entrega === 'Delivery' ? 'Total de productos' : 'Total a pagar' : 'Subtotal de la caja'}</span>
                   <span className="text-2xl text-oro tabular-nums">{pesos(importeCaja)}</span>
                 </div>
                 {c.entrega === 'Delivery' && <p className="text-xs text-crema/70">Costo de envío a confirmar por WhatsApp.</p>}
+                {hayEmpresarial && <p className="text-xs text-crema/70">Precio final de la caja empresarial a confirmar.</p>}
               </div>
             )}
             <a href={link} onClick={enviar} target="_blank" rel="noreferrer"
