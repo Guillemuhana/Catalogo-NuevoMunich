@@ -364,21 +364,21 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
       {/* Productos para elegir */}
       <div data-lenis-prevent className="@container relative min-w-0 bg-[radial-gradient(ellipse_100%_16rem_at_top,#1d3429,transparent)] px-4 pt-6 pb-28 sm:px-6 partido:h-svh partido:overflow-y-auto partido:overscroll-contain lg:px-10 lg:pt-10 partido:pb-12 bajo:pt-3">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .45 }}
-          className="relative isolate grid items-center gap-4 py-1 @min-[40rem]:grid-cols-[minmax(0,1fr)_clamp(7rem,20cqi,11rem)]">
+          className="relative isolate grid grid-cols-[minmax(0,1fr)_clamp(3.5rem,21cqi,7rem)] items-start gap-2.5 py-1 @min-[40rem]:grid-cols-[minmax(0,1fr)_clamp(7rem,20cqi,11rem)] @min-[40rem]:items-center @min-[40rem]:gap-4">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_28%_55%,#c8102e25,transparent_68%)]" />
           <div className="min-w-0">
-            <h2 className="font-display text-[clamp(2.85rem,12cqi,7.25rem)] leading-[.95] font-bold text-crema bajo:text-[clamp(2.6rem,10.5cqi,4rem)]">Armá tu caja</h2>
+            <h2 className="font-display text-[clamp(2rem,10cqi,4rem)] leading-[.95] font-bold text-crema @min-[40rem]:text-[clamp(2.85rem,12cqi,7.25rem)] bajo:text-[clamp(2rem,10.5cqi,4rem)]">Armá tu caja</h2>
             <div className="mt-3 flex items-center gap-3 bajo:mt-2">
               <span aria-hidden className="h-px w-5 shrink-0 bg-[#f7d991]/65 sm:w-9" />
               <p className="font-pincel text-[clamp(1.875rem,7cqi,4.125rem)] leading-tight text-[#f7d991] [text-shadow:0_1px_14px_#f7d99135] bajo:text-[1.625rem]">Para estas fiestas</p>
-              <span aria-hidden className="h-px w-12 bg-gradient-to-r from-[#f7d991]/70 to-transparent sm:w-24" />
+              <span aria-hidden className="hidden h-px w-12 bg-gradient-to-r from-[#f7d991]/70 to-transparent sm:block sm:w-24" />
             </div>
             <p className="mt-3 max-w-md text-base leading-snug text-crema/90 md:text-lg bajo:hidden">
               Elegí tus favoritos de Nuevo Munich para regalar o compartir en la mesa navideña.
             </p>
           </div>
           <img src="/img/pino-caja.webp" alt="" width="440" height="442" decoding="async"
-            className="pointer-events-none hidden h-auto w-full drop-shadow-[0_12px_16px_#0008] @min-[40rem]:block" />
+            className="pointer-events-none block h-auto w-full drop-shadow-[0_12px_16px_#0008]" />
         </motion.div>
 
         {/* Filtros fijos arriba mientras se recorre la lista */}
