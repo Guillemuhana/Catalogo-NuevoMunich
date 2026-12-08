@@ -46,7 +46,7 @@ export default function App() {
   const [verBuscar, setVerBuscar] = useState(false)
   const [toast, setToast] = useState(null)
   const [vuelos, setVuelos] = useState([])
-  const [verPopup, setVerPopup] = useState(true)
+  const [verPopup, setVerPopup] = useState(() => location.hash !== '#caja')
   const [verCaja, setVerCaja] = useState(() => location.hash === '#caja')
   const cerrarCaja = useCallback(() => setVerCaja(false), [])
   const cerrarPopup = useCallback(() => setVerPopup(false), [])
@@ -88,8 +88,9 @@ export default function App() {
 
   useEffect(() => {
     if (!productos.length) return
-    history.replaceState(null, '', abierto ? `#p=${abierto.slug}` : location.pathname + location.search)
-  }, [abierto, productos])
+    const hash = abierto ? `#p=${abierto.slug}` : verCaja ? '#caja' : ''
+    history.replaceState(null, '', location.pathname + location.search + hash)
+  }, [abierto, productos, verCaja])
 
   // ⌘K / Ctrl+K y "/" abren la búsqueda
   useEffect(() => {

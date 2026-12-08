@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useAnimate, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Award, BadgeCheck, Minus, PackageCheck, Plus, Star, ThumbsUp, Trash2 } from 'lucide-react'
+import { ArrowLeft, Award, BadgeCheck, Link2, Minus, PackageCheck, Plus, Star, ThumbsUp, Trash2 } from 'lucide-react'
 import { fotosDe, miniatura } from '../lib/data'
 import { pesos, precioCaja } from '../lib/preciosCaja'
 import { marca } from '../data/seed'
@@ -540,6 +540,8 @@ const LUCES_CAJA = ['#ffcf72', '#f08583', '#a2dfb7', '#ffcf72', '#ffcf72', '#f08
 
 // La mesa de madera con la caja: luz cálida que sigue al puntero y polvo en el aire.
 function Mesa({ children, total, importe, empresarial, cerrando, onCerrar, onPedir, onVaciar }) {
+  const [estadoEnlace, setEstadoEnlace] = useState('')
+  const enlaceCaja = new URL(`${location.pathname}#caja`, location.origin).href
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
   const sx = useSpring(mx, { stiffness: 120, damping: 18 })
@@ -553,6 +555,15 @@ function Mesa({ children, total, importe, empresarial, cerrando, onCerrar, onPed
     const r = e.currentTarget.getBoundingClientRect()
     mx.set((e.clientX - r.left) / r.width - .5)
     my.set((e.clientY - r.top) / r.height - .5)
+  }
+
+  const compartir = async () => {
+    try {
+      await navigator.clipboard.writeText(enlaceCaja)
+      setEstadoEnlace('copiado')
+    } catch {
+      setEstadoEnlace('manual')
+    }
   }
 
   return (
@@ -590,12 +601,26 @@ function Mesa({ children, total, importe, empresarial, cerrando, onCerrar, onPed
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-black/35 px-4 text-sm text-crema backdrop-blur-md transition hover:border-crema/40">
             <ArrowLeft size={17} /> <span>Volver<span className="hidden sm:inline"> al catálogo</span></span>
           </button>
-          <div className="relative isolate my-1 mr-1 shrink-0">
-            <span aria-hidden className="caja-logo-estela pointer-events-none absolute inset-0 -z-10">
-              <img src={marca.logo} alt="" className="caja-logo-luz h-full w-full object-contain" />
-            </span>
-            <img src={marca.logo} alt="Nuevo Munich" className={`caja-logo h-11 w-auto sm:h-14 partido:h-16 ${empresarial ? 'lg:partido:[@media(max-height:780px)]:h-11' : ''}`} />
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <button type="button" onClick={compartir} aria-label="Compartir Armá tu caja"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-3 text-sm text-crema backdrop-blur-md transition hover:border-crema/40 focus-visible:outline-2 focus-visible:outline-oro sm:px-4">
+              <Link2 size={17} aria-hidden /> <span className="max-[359px]:hidden">Compartir</span>
+            </button>
+            <div className="relative isolate my-1 mr-1 shrink-0">
+              <span aria-hidden className="caja-logo-estela pointer-events-none absolute inset-0 -z-10">
+                <img src={marca.logo} alt="" className="caja-logo-luz h-full w-full object-contain" />
+              </span>
+              <img src={marca.logo} alt="Nuevo Munich" className={`caja-logo h-9 w-auto sm:h-14 partido:h-16 ${empresarial ? 'lg:partido:[@media(max-height:780px)]:h-11' : ''}`} />
+            </div>
           </div>
+          <div role="status" className={estadoEnlace === 'copiado' ? 'absolute top-full right-4 mt-1 rounded-lg bg-humo px-3 py-2 text-sm font-bold text-crema' : 'sr-only'}>
+            {estadoEnlace === 'copiado' ? 'Enlace copiado' : estadoEnlace === 'manual' ? 'Copiá el enlace de la caja manualmente.' : ''}
+          </div>
+          {estadoEnlace === 'manual' && (
+            <input aria-label="Enlace para compartir Armá tu caja" readOnly value={enlaceCaja}
+              onFocus={(e) => e.target.select()}
+              className="absolute top-full right-4 mt-1 w-[min(20rem,calc(100%-2rem))] rounded-lg border border-oro bg-humo px-3 py-2 text-sm text-crema" />
+          )}
         </div>
 
         {/* La caja, lo más grande posible según el lugar disponible */}
