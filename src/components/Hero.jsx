@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { ArrowDown, Download } from 'lucide-react'
+import { ArrowDown, Download, Gift } from 'lucide-react'
 import { irA } from '../lib/scroll'
 import { marca } from '../data/seed'
 import Humo from './Humo'
@@ -70,6 +70,10 @@ export default function Hero() {
             className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full border border-oro/60 px-4 py-4 text-[11px] font-bold tracking-[.14em] whitespace-nowrap text-oro uppercase transition hover:bg-oro hover:text-humo sm:flex-none sm:px-7 sm:text-xs sm:tracking-[.2em]">
             <Download size={15} /> Catálogo PDF
           </a>
+          <button type="button" onClick={() => irA('#caja-regalo', -92)}
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-crema/50 px-4 py-4 text-[11px] font-bold tracking-[.14em] text-crema uppercase transition hover:border-crema hover:bg-crema/10 sm:w-auto sm:px-7 sm:text-xs">
+            <Gift size={15} aria-hidden /> Regalá Nuevo Munich
+          </button>
         </motion.div>
       </div>
 

@@ -5,6 +5,7 @@ import { linkWhatsApp, mensajePedido } from '../lib/usePedido'
 import { pesos, precioCaja, subtotalCaja } from '../lib/preciosCaja'
 import { marca } from '../data/seed'
 import { miniatura } from '../lib/data'
+import MercadoPagoDemo from './MercadoPagoDemo'
 
 const CLAVE = 'nm-cliente-v2'
 const VACIO = { nombre: '', email: '', telefono: '', tipo: 'Consumidor final', razonSocial: '', cuit: '', entrega: 'Retiro en local', direccion: '', localidad: '', horario: '', comentario: '' }
@@ -73,6 +74,8 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
 
   const nuevoPedido = () => { vaciar(); setEnviado(false); onCerrar() }
   const link = linkWhatsApp(mensajePedido(items, c), marca.whatsappBot)
+  const tieneCaja = items.some((i) => i.deCaja)
+  const importeCaja = subtotalCaja(items)
 
   return (
     <motion.div className="fixed inset-0 z-50">
@@ -189,11 +192,11 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
 
         {items.length > 0 && (
           <div className="space-y-2 border-t border-white/5 p-5">
-            {items.some((i) => i.deCaja) && (
+            {tieneCaja && (
               <div className="space-y-1 pb-2" aria-live="polite">
                 <div className="flex items-baseline justify-between gap-3 font-bold">
                   <span>{items.every((i) => i.deCaja) ? c.entrega === 'Delivery' ? 'Total de productos' : 'Total a pagar' : 'Subtotal de la caja'}</span>
-                  <span className="text-2xl text-oro tabular-nums">{pesos(subtotalCaja(items))}</span>
+                  <span className="text-2xl text-oro tabular-nums">{pesos(importeCaja)}</span>
                 </div>
                 {c.entrega === 'Delivery' && <p className="text-xs text-crema/70">Costo de envío a confirmar por WhatsApp.</p>}
               </div>
@@ -202,6 +205,12 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
               className="flex h-14 items-center justify-center gap-2 rounded-full bg-[#25D366] text-sm font-bold tracking-[.12em] text-humo uppercase transition hover:brightness-110">
               <MessageCircle size={18} /> Enviar pedido por WhatsApp
             </a>
+            {tieneCaja && (
+              <div className="flex justify-center">
+                <MercadoPagoDemo concepto="Caja armada Nuevo Munich" importe={importeCaja}
+                  alcance={c.entrega === 'Delivery' ? 'Solo productos de la caja. Envío a confirmar.' : 'Solo productos de la caja.'} />
+              </div>
+            )}
             {enviado ? (
               <button onClick={nuevoPedido} className="flex min-h-11 w-full items-center justify-center gap-2 text-sm font-bold text-oro">
                 Ya lo envié · empezar un pedido nuevo

@@ -1,6 +1,7 @@
-import { Package } from 'lucide-react'
+import { Gift, Package } from 'lucide-react'
 import { motion } from 'motion/react'
 import { marca, productos } from '../data/seed'
+import { irA } from '../lib/scroll'
 
 export const IconoInstagram = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
@@ -47,11 +48,10 @@ export default function Instagram() {
   )
 }
 
-// Pestaña vertical fija en el borde derecho de la pantalla.
-// Pestañas fijas del costado: Instagram y, debajo, "Armá tu caja"
+// Pestañas fijas del borde derecho del catálogo.
 export function PestanaInstagram({ onCaja }) {
   return (
-    <div className="fixed top-1/2 right-0 z-40 flex -translate-y-1/2 flex-col items-end gap-2">
+    <div className="fixed top-1/2 right-0 z-40 flex max-h-[calc(100dvh-1rem)] -translate-y-1/2 flex-col items-end gap-2 [@media(max-height:520px)]:overflow-y-auto">
       <a href={marca.instagram} target="_blank" rel="noreferrer" aria-label="Seguinos en Instagram"
         className="flex flex-col items-center gap-2 rounded-l-xl bg-gradient-to-b from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] px-1.5 py-3 text-white shadow-lg shadow-black/40 transition-[padding] hover:pr-2.5">
         <IconoInstagram size={15} />
@@ -65,6 +65,16 @@ export function PestanaInstagram({ onCaja }) {
           <span className="relative text-[12px] font-bold tracking-[.2em] uppercase [writing-mode:vertical-rl] rotate-180 md:text-[13px]">Armá tu caja</span>
         </button>
       )}
+      <button type="button" aria-controls="caja-regalo"
+        onClick={() => {
+          const seccion = document.getElementById('caja-regalo')
+          seccion?.focus({ preventScroll: true })
+          irA(seccion, -92)
+        }}
+        className="group flex shrink-0 flex-col items-center gap-2 rounded-l-2xl bg-gradient-to-b from-[#9d2838] to-[#641b29] px-2 py-3 text-crema shadow-lg shadow-black/40 ring-1 ring-oro/50 transition-[padding] hover:pr-3.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-oro md:px-2.5 md:py-4">
+        <Gift size={20} strokeWidth={2.4} aria-hidden className="transition-transform duration-300 group-hover:-rotate-12" />
+        <span className="text-[11px] font-bold tracking-[.12em] uppercase [writing-mode:vertical-rl] rotate-180 md:text-[12px]">Regalá Nuevo Munich</span>
+      </button>
     </div>
   )
 }
