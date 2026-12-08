@@ -371,13 +371,13 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
               <div className="relative aspect-video w-full">
                 <img src="/img/marca/caja-empresarial-standard.webp" alt="Caja empresarial Standard negra abierta, con ilustraciones y el logo rojo de Nuevo Munich"
                   width="1280" height="720" decoding="async" className="block h-full w-full" />
-                <motion.div aria-hidden className="pointer-events-none absolute inset-x-[14%] top-[47%] bottom-[21%] grid grid-cols-5 items-end"
+                <motion.div aria-hidden className="pointer-events-none absolute inset-x-[13%] top-[46%] bottom-[21%] grid grid-cols-5 items-end"
                   animate={cerrando ? { opacity: 0, y: 8 } : { opacity: 1, y: 0 }}>
                   <AnimatePresence>
                     {surtidoStandard.filter(({ slug }) => porSlug[slug]).map(({ slug }) => (
                       <motion.img key={slug} src={foto(porSlug[slug])} alt="" draggable={false}
                         initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                        className="h-full min-h-0 w-full object-contain object-bottom drop-shadow-md" />
+                        className="h-full min-h-0 w-full origin-bottom scale-110 object-contain object-bottom drop-shadow-md" />
                     ))}
                   </AnimatePresence>
                 </motion.div>
