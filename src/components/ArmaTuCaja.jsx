@@ -1,10 +1,10 @@
 import { AnimatePresence, motion, useAnimate, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Award, BadgeCheck, Minus, PackageCheck, Plus, ShoppingCart, Star, ThumbsUp, Trash2 } from 'lucide-react'
+import { ArrowLeft, Award, BadgeCheck, Minus, PackageCheck, Plus, Star, ThumbsUp, Trash2 } from 'lucide-react'
 import { fotosDe, miniatura } from '../lib/data'
 import { marca } from '../data/seed'
 import recortes from '../data/recortes.json'
-import { Beneficios, Chispas } from './Estilo'
+import { Beneficios } from './Estilo'
 
 const CLAVE = 'nm-caja-v1'
 const conRecorte = new Set(recortes)
@@ -360,21 +360,23 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
       </Mesa>
 
       {/* Productos para elegir */}
-      <div data-lenis-prevent className="@container relative min-w-0 px-4 pt-6 pb-28 sm:px-6 partido:h-svh partido:overflow-y-auto partido:overscroll-contain lg:px-10 lg:pt-10 partido:pb-12 bajo:pt-3">
-        <h2 className="hidden font-pincel text-3xl text-white bajo:block">¡Armá tu <span className="text-celeste">caja!</span></h2>
-        <motion.div className="bajo:hidden" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .6, delay: .15 }}>
-          <p className="mb-2 flex items-center gap-2.5 text-[11px] tracking-[.4em] text-celeste uppercase"><ShoppingCart size={16} /> Nuevo · Hacé tu pedido</p>
-          {/* Todo el título en un renglón: el tamaño se ajusta al ancho de la columna */}
-          <h2 className="flex items-center gap-[.3em] font-pincel text-[clamp(1.35rem,7.6cqi,3.75rem)] leading-none whitespace-nowrap text-white">
-            <Chispas />
-            <span>¡Armá tu</span>
-            <span className="relative inline-block -rotate-2 px-[.3em] pt-[.08em] pb-[.16em]">
-              <span aria-hidden className="absolute inset-0 -skew-x-6 rounded-[.6rem_1.4rem_.8rem_1.6rem] bg-munich-deep shadow-[0_8px_24px_rgba(0,0,0,.45)]" />
-              <span className="relative">caja de productos!</span>
-            </span>
-          </h2>
-          <p className="mt-4 font-manuscrita text-xl text-crema/90 md:text-2xl">Elegí tus favoritos y disfrutá la calidad de siempre</p>
-          <div aria-hidden className="mt-6 h-px w-full bg-gradient-to-r from-white/15 via-white/5 to-transparent" />
+      <div data-lenis-prevent className="@container relative min-w-0 bg-[radial-gradient(ellipse_100%_16rem_at_top,#1d3429,transparent)] px-4 pt-6 pb-28 sm:px-6 partido:h-svh partido:overflow-y-auto partido:overscroll-contain lg:px-10 lg:pt-10 partido:pb-12 bajo:pt-3">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .45 }}
+          className="relative isolate grid items-center gap-4 py-1 @min-[40rem]:grid-cols-[minmax(0,1fr)_clamp(7rem,20cqi,11rem)]">
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_28%_55%,#c8102e25,transparent_68%)]" />
+          <div className="min-w-0">
+            <h2 className="font-display text-[clamp(2.85rem,12cqi,7.25rem)] leading-[.95] font-bold text-crema bajo:text-[clamp(2.6rem,10.5cqi,4rem)]">Armá tu caja</h2>
+            <div className="mt-3 flex items-center gap-3 bajo:mt-2">
+              <span aria-hidden className="h-px w-5 shrink-0 bg-[#f7d991]/65 sm:w-9" />
+              <p className="font-pincel text-[clamp(1.875rem,7cqi,4.125rem)] leading-tight text-[#f7d991] [text-shadow:0_1px_14px_#f7d99135] bajo:text-[1.625rem]">Para estas fiestas</p>
+              <span aria-hidden className="h-px w-12 bg-gradient-to-r from-[#f7d991]/70 to-transparent sm:w-24" />
+            </div>
+            <p className="mt-3 max-w-md text-base leading-snug text-crema/90 md:text-lg bajo:hidden">
+              Elegí tus favoritos de Nuevo Munich para regalar o compartir en la mesa navideña.
+            </p>
+          </div>
+          <img src="/img/pino-caja.webp" alt="" width="440" height="442" decoding="async"
+            className="pointer-events-none hidden h-auto w-full drop-shadow-[0_12px_16px_#0008] @min-[40rem]:block" />
         </motion.div>
 
         {/* Filtros fijos arriba mientras se recorre la lista */}
@@ -452,6 +454,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
 const MOTAS = Array.from({ length: 22 }, (_, i) => ({
   left: (i * 37) % 100, top: 8 + ((i * 53) % 70), t: 1 + (i % 3), d: 7 + (i % 5) * 1.7, del: -(i * .9),
 }))
+const LUCES_CAJA = ['#ffcf72', '#f08583', '#a2dfb7', '#ffcf72', '#ffcf72', '#f08583', '#a2dfb7', '#ffcf72', '#ffcf72']
 
 // La mesa de madera con la caja: luz cálida que sigue al puntero y polvo en el aire.
 function Mesa({ children, total, cerrando, onCerrar, onPedir, onVaciar }) {
@@ -480,6 +483,20 @@ function Mesa({ children, total, cerrando, onCerrar, onPedir, onVaciar }) {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_70%_at_50%_45%,transparent_30%,rgba(0,0,0,.7))]" />
           <motion.div className="absolute inset-0 mix-blend-screen" style={{ background: luz }} />
           <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-black/50 to-transparent" />
+          <div className="absolute inset-x-8 top-[-1.4rem] flex h-9 items-end justify-between rounded-[50%] border-b border-[#e4c382]/25 px-1 md:inset-x-14">
+            {LUCES_CAJA.map((color, i) => (
+              <span key={i} className="caja-luz size-1 rounded-full bg-[#fff4d0] shadow-[0_0_6px_2px_currentColor,0_0_15px_3px_currentColor] sm:size-1.5"
+                style={{ color, marginBottom: Math.abs(i - 4) ** 2 * .45, animationDelay: `${i * -.37}s` }} />
+            ))}
+          </div>
+          <div className="absolute top-0 left-1/2 w-[clamp(4.75rem,19%,9rem)] -translate-x-1/2 bajo:w-20 max-[359px]:left-[46%] max-[359px]:w-16">
+            <div className="caja-esferas relative">
+              <img src="/img/adornos-caja.webp" alt="" width="440" height="309" decoding="async"
+                className="block h-auto w-full drop-shadow-[0_8px_12px_#0009]" />
+              <span className="caja-reflejo absolute top-[53%] left-[61%]" />
+              <span className="caja-reflejo absolute top-[57%] left-[88%] [animation-delay:2.25s]" />
+            </div>
+          </div>
           {MOTAS.map((m, i) => (
             <span key={i} className="mota" style={{ left: `${m.left}%`, top: `${m.top}%`, width: m.t, height: m.t, '--d': `${m.d}s`, '--del': `${m.del}s` }} />
           ))}
@@ -491,12 +508,17 @@ function Mesa({ children, total, cerrando, onCerrar, onPedir, onVaciar }) {
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-black/35 px-4 text-sm text-crema backdrop-blur-md transition hover:border-crema/40">
             <ArrowLeft size={17} /> <span>Volver<span className="hidden sm:inline"> al catálogo</span></span>
           </button>
-          <img src={marca.logo} alt="Nuevo Munich" className="h-8 w-auto drop-shadow-lg partido:h-10" />
+          <div className="relative isolate my-1 mr-1 shrink-0">
+            <span aria-hidden className="caja-logo-estela pointer-events-none absolute inset-0 -z-10">
+              <img src={marca.logo} alt="" className="caja-logo-luz h-full w-full object-contain" />
+            </span>
+            <img src={marca.logo} alt="Nuevo Munich" className="caja-logo h-11 w-auto sm:h-14 partido:h-16" />
+          </div>
         </div>
 
         {/* La caja, lo más grande posible según el lugar disponible */}
-        <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 lg:px-8 partido:pb-[4.5rem] lg:pb-24" style={{ containerType: 'size' }}>
-          <div className="-translate-y-5 partido:translate-y-0" style={{ width: 'min(100cqw, 100cqh)' }}>
+        <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 lg:px-8 lg:landscape:px-0 partido:pb-[4.5rem] lg:pb-24" style={{ containerType: 'size' }}>
+          <div className="w-[min(100cqw,100cqh)] -translate-y-5 partido:translate-y-0 lg:landscape:w-[min(100cqw,114cqh)]">
             {children}
           </div>
         </div>
