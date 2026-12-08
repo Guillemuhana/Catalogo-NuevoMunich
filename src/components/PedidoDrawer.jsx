@@ -88,7 +88,6 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
           <div className="min-w-0">
             <h2 className="truncate font-display text-3xl">Mi pedido</h2>
             <p className="text-xs text-crema/50">{total} {total === 1 ? 'unidad' : 'unidades'}</p>
-            {items.some((i) => i.deCaja) && <p aria-live="polite" className="text-sm font-bold text-oro">{items.every((i) => i.deCaja) ? 'Total de productos' : 'Subtotal de la caja'} · {pesos(subtotalCaja(items))}</p>}
           </div>
           <button onClick={onCerrar} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 transition hover:rotate-90 hover:bg-munich" aria-label="Cerrar">
             <X size={18} />
@@ -190,6 +189,15 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
 
         {items.length > 0 && (
           <div className="space-y-2 border-t border-white/5 p-5">
+            {items.some((i) => i.deCaja) && (
+              <div className="space-y-1 pb-2" aria-live="polite">
+                <div className="flex items-baseline justify-between gap-3 font-bold">
+                  <span>{items.every((i) => i.deCaja) ? c.entrega === 'Delivery' ? 'Total de productos' : 'Total a pagar' : 'Subtotal de la caja'}</span>
+                  <span className="text-2xl text-oro tabular-nums">{pesos(subtotalCaja(items))}</span>
+                </div>
+                {c.entrega === 'Delivery' && <p className="text-xs text-crema/70">Costo de envío a confirmar por WhatsApp.</p>}
+              </div>
+            )}
             <a href={link} onClick={enviar} target="_blank" rel="noreferrer"
               className="flex h-14 items-center justify-center gap-2 rounded-full bg-[#25D366] text-sm font-bold tracking-[.12em] text-humo uppercase transition hover:brightness-110">
               <MessageCircle size={18} /> Enviar pedido por WhatsApp

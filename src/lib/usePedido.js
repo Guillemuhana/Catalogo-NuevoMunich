@@ -53,6 +53,8 @@ export function mensajePedido(items, { nombre = '', email = '', telefono = '', t
     .join('\n\n')
 
   const unidades = items.reduce((a, i) => a + i.cantidad, 0)
+  const soloCaja = items.length > 0 && items.every((i) => i.deCaja)
+  const etiquetaImporte = soloCaja ? (entrega === 'Delivery' ? 'Total de productos' : 'Total a pagar') : 'Subtotal de la caja'
   const t = (v) => String(v || '').trim()
   const lineas = [
     '🛒 *NUEVO PEDIDO · CATÁLOGO WEB*',
@@ -68,10 +70,11 @@ export function mensajePedido(items, { nombre = '', email = '', telefono = '', t
     detalle,
     '',
     `🧾 *Total:* ${unidades} ${unidades === 1 ? 'unidad' : 'unidades'} en ${items.length} ${items.length === 1 ? 'producto' : 'productos'}`,
-    items.some((i) => i.deCaja) && `*${items.every((i) => i.deCaja) ? 'Total de productos' : 'Subtotal de la caja'}:* ${pesos(subtotalCaja(items))}`,
+    items.some((i) => i.deCaja) && `*${etiquetaImporte}:* ${pesos(subtotalCaja(items))}`,
+    items.some((i) => i.deCaja) && entrega === 'Delivery' && 'Costo de envío a confirmar.',
     t(comentario) ? `📝 *Comentarios:* ${t(comentario)}` : false,
     '',
-    items.length && items.every((i) => i.deCaja) ? '¿Me confirman disponibilidad? Gracias.' : '¿Me confirman disponibilidad y precio? Gracias.',
+    soloCaja ? '¿Me confirman disponibilidad? Gracias.' : '¿Me confirman disponibilidad y precio? Gracias.',
   ]
   return lineas.filter((l) => l !== false && l !== undefined).join('\n').replace(/\n{3,}/g, '\n\n')
 }

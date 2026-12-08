@@ -531,7 +531,11 @@ function Mesa({ children, total, importe, cerrando, onCerrar, onPedir, onVaciar 
           <motion.button onClick={onPedir} disabled={!total || cerrando} whileTap={{ scale: .97 }}
             className="relative inline-flex min-h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-munich px-5 text-sm font-bold tracking-wide text-crema uppercase shadow-lg transition-colors hover:bg-munich-deep disabled:opacity-40">
             {total > 0 && !cerrando && <span aria-hidden className="brillo-boton absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent" />}
-            <PackageCheck size={18} /> {cerrando ? 'Cerrando tu caja…' : <>Pedir mi caja <span aria-live="polite">· {pesos(importe)}</span></>}
+            <PackageCheck size={18} />
+            <span className="flex flex-col items-start py-1 leading-tight">
+              <span>{cerrando ? 'Cerrando tu caja…' : 'Pedir mi caja'}</span>
+              <span aria-live="polite" className="text-xs normal-case tracking-normal">Total de la caja · {pesos(importe)}</span>
+            </span>
           </motion.button>
           <button onClick={onVaciar} disabled={!total || cerrando} aria-label="Vaciar la caja"
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/15 text-crema/80 transition hover:border-munich hover:text-crema disabled:opacity-30"><Trash2 size={18} /></button>
