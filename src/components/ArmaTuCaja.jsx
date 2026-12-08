@@ -13,13 +13,13 @@ const conRecorte = new Set(recortes)
 const foto = (p) => (conRecorte.has(p.slug) ? `img/caja/${p.slug}.webp` : miniatura(fotosDe(p)[0]))
 
 const compartimentosPremium = [
-  { left: '16.5%', top: '40%', width: '13.5%', height: '29%' },
+  { left: '47.25%', top: '58%', width: '5.5%', height: '30%', rotate: '90deg' },
   { left: '31%', top: '42%', width: '10%', height: '26%' },
   { left: '42.5%', top: '40%', width: '14%', height: '13.5%' },
   { left: '42.5%', top: '55%', width: '14%', height: '14%' },
   { left: '58.5%', top: '42%', width: '10.5%', height: '27%' },
   { left: '70.5%', top: '42%', width: '12.5%', height: '27%' },
-  { left: '48%', top: '62%', width: '4%', height: '22%', rotate: '90deg' },
+  { left: '16.5%', top: '40%', width: '13.5%', height: '29%' },
 ]
 
 // Lugares dentro de la caja: primero la fila del fondo, después las de adelante.
