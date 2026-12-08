@@ -77,6 +77,7 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
   const tieneCaja = items.some((i) => i.deCaja)
   const hayEmpresarial = items.some((i) => i.surtidoCaja || i.modeloCaja)
   const importeCaja = subtotalCaja(items)
+  const mostrarMercadoPago = (tieneCaja || hayEmpresarial) && Object.keys(validar(c)).length === 0
 
   return (
     <motion.div className="fixed inset-0 z-50">
@@ -209,7 +210,7 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
               className="flex h-14 items-center justify-center gap-2 rounded-full bg-[#25D366] text-sm font-bold tracking-[.12em] text-humo uppercase transition hover:brightness-110">
               <MessageCircle size={18} /> Enviar pedido por WhatsApp
             </a>
-            {hayEmpresarial ? (
+            {mostrarMercadoPago && (hayEmpresarial ? (
               <div className="flex justify-center">
                 <button type="button" disabled
                   className="inline-flex min-h-11 cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[#73d4ff]/40 px-4 py-2 text-sm font-bold text-[#a7e5ff]/85">
@@ -217,12 +218,12 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
                   Pagar con Mercado Pago
                 </button>
               </div>
-            ) : tieneCaja && (
+            ) : (
               <div className="flex justify-center">
                 <MercadoPagoDemo concepto="Caja armada Nuevo Munich" importe={importeCaja}
                   alcance={c.entrega === 'Delivery' ? 'Solo productos de la caja. Envío a confirmar.' : 'Solo productos de la caja.'} />
               </div>
-            )}
+            ))}
             {enviado ? (
               <button onClick={nuevoPedido} className="flex min-h-11 w-full items-center justify-center gap-2 text-sm font-bold text-oro">
                 Ya lo envié · empezar un pedido nuevo
