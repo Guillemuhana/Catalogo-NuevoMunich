@@ -13,7 +13,7 @@ const conRecorte = new Set(recortes)
 const foto = (p) => (conRecorte.has(p.slug) ? `img/caja/${p.slug}.webp` : miniatura(fotosDe(p)[0]))
 
 const compartimentosPremium = [
-  { left: '46.55%', top: '54.5%', width: '6.9%', height: '39%', rotate: '90deg' },
+  { left: '44.6%', top: '49.5%', width: '10.8%', height: '47%', rotate: '90deg', zIndex: 1 },
   { left: '29.5%', top: '41%', width: '13%', height: '28%' },
   { left: '42.5%', top: '40%', width: '14%', height: '13.5%' },
   { left: '42.5%', top: '55%', width: '14%', height: '14%' },
