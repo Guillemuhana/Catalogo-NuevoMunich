@@ -13,13 +13,13 @@ const conRecorte = new Set(recortes)
 const foto = (p) => (conRecorte.has(p.slug) ? `img/caja/${p.slug}.webp` : miniatura(fotosDe(p)[0]))
 
 const compartimentosPremium = [
-  { left: '19%', top: '41%', width: '10%', height: '28%' },
-  { left: '33%', top: '42%', width: '7%', height: '27%' },
-  { left: '43%', top: '43%', width: '13%', height: '10%' },
-  { left: '43%', top: '55%', width: '13%', height: '14%' },
-  { left: '59%', top: '42%', width: '9%', height: '27%' },
-  { left: '71%', top: '42%', width: '10%', height: '27%' },
-  { left: '47.5%', top: '61.5%', width: '5%', height: '23%', rotate: '90deg' },
+  { left: '16.5%', top: '40%', width: '13.5%', height: '29%' },
+  { left: '31%', top: '42%', width: '10%', height: '26%' },
+  { left: '42.5%', top: '40%', width: '14%', height: '13.5%' },
+  { left: '42.5%', top: '55%', width: '14%', height: '14%' },
+  { left: '58.5%', top: '42%', width: '10.5%', height: '27%' },
+  { left: '70.5%', top: '42%', width: '12.5%', height: '27%' },
+  { left: '48%', top: '62%', width: '4%', height: '22%', rotate: '90deg' },
 ]
 
 // Lugares dentro de la caja: primero la fila del fondo, después las de adelante.
@@ -377,7 +377,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
       {/* Mesa: la caja es la protagonista. Arriba y fija en celular; mitad izquierda a pantalla completa en compu. */}
       <Mesa total={total} importe={importe} empresarial={empresarial} cerrando={cerrando} onCerrar={onCerrar} onPedir={pedir} onVaciar={() => setCaja([])}>
         {empresarial ? (
-          <figure className="flex flex-col items-center justify-center gap-2 px-4 text-center lg:px-0">
+          <figure className="flex w-full min-w-0 flex-col items-center justify-center gap-2 px-4 text-center lg:px-0">
             {modeloEmpresarial === 0 ? (
               <div className="relative aspect-video w-full">
                 <img src="/img/marca/caja-empresarial-standard.webp" alt="Caja empresarial Standard negra abierta, con ilustraciones y el logo rojo de Nuevo Munich"
@@ -410,12 +410,12 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
                 ) : (
                   opcionesCajaEmpresarial[2].surtido.map(({ slug }, indice) => porSlug[slug] && (
                     <img key={slug} src={foto(porSlug[slug])} alt="" style={compartimentosPremium[indice]}
-                      className="absolute origin-bottom scale-145 object-contain drop-shadow-md last:origin-center" />
+                      className="absolute object-contain drop-shadow-md" />
                   ))
                 )}
               </div>
             )}
-            <figcaption className="font-display text-xl leading-tight text-crema sm:text-3xl">{modeloCaja}</figcaption>
+            <figcaption className="w-full px-2 text-balance font-display text-[clamp(1rem,4cqw,1.875rem)] leading-tight text-crema">{modeloCaja}</figcaption>
           </figure>
         ) : (
           <Escenario unidades={unidades} total={total} cerrando={cerrando} escenarioRef={escenario} desde={desde} />
