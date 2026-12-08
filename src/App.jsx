@@ -119,7 +119,7 @@ export default function App() {
 
   // La caja armada pasa entera al pedido y se abre para completar los datos
   const pedirCaja = useCallback((lineas) => {
-    lineas.forEach((l) => pedido.agregar(l.producto, l.presentacion, l.cantidad))
+    lineas.forEach((l) => pedido.agregar(l.producto, l.presentacion, l.cantidad, { deCaja: true }))
     setVerCaja(false)
     setVerPedido(true)
   }, [pedido])

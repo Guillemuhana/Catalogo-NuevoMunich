@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from 'motion/react'
 import { Minus, Plus, X, Trash2, MessageCircle, MapPin } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { linkWhatsApp, mensajePedido } from '../lib/usePedido'
+import { pesos, precioCaja, subtotalCaja } from '../lib/preciosCaja'
 import { marca } from '../data/seed'
 import { miniatura } from '../lib/data'
 
@@ -87,6 +88,7 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
           <div className="min-w-0">
             <h2 className="truncate font-display text-3xl">Mi pedido</h2>
             <p className="text-xs text-crema/50">{total} {total === 1 ? 'unidad' : 'unidades'}</p>
+            {items.some((i) => i.deCaja) && <p aria-live="polite" className="text-sm font-bold text-oro">{items.every((i) => i.deCaja) ? 'Total de productos' : 'Subtotal de la caja'} · {pesos(subtotalCaja(items))}</p>}
           </div>
           <button onClick={onCerrar} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 transition hover:rotate-90 hover:bg-munich" aria-label="Cerrar">
             <X size={18} />
@@ -114,6 +116,7 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm text-crema">{i.nombre}</p>
                         {i.presentacion && <p className="text-xs text-crema/45">{i.presentacion}</p>}
+                        {i.deCaja && <p className="text-xs text-oro">{pesos(precioCaja(i.slug))} por unidad · {pesos(precioCaja(i.slug) * i.cantidad)}</p>}
                       </div>
                       <div className="flex items-center rounded-full border border-white/10">
                         <button onClick={() => cambiar(i.id, -1)} className="flex h-8 w-8 items-center justify-center text-crema/60 hover:text-crema" aria-label="Menos"><Minus size={13} /></button>

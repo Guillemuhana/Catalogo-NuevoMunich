@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useAnimate, useMotionTemplate, useMotionValue,
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Award, BadgeCheck, Minus, PackageCheck, Plus, Star, ThumbsUp, Trash2 } from 'lucide-react'
 import { fotosDe, miniatura } from '../lib/data'
+import { pesos, precioCaja } from '../lib/preciosCaja'
 import { marca } from '../data/seed'
 import recortes from '../data/recortes.json'
 import { Beneficios } from './Estilo'
@@ -319,6 +320,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
   const porSlug = useMemo(() => Object.fromEntries(productos.map((p) => [p.slug, p])), [productos])
   const lista = caja.filter((c) => porSlug[c.slug])
   const total = lista.reduce((a, c) => a + c.n, 0)
+  const importe = lista.reduce((a, c) => a + c.n * precioCaja(c.slug), 0)
   const unidades = lista.flatMap((c) => Array.from({ length: c.n }, (_, k) => ({ key: `${c.slug}#${k}`, src: foto(porSlug[c.slug]) })))
   const visibles = filtro === 'todos' ? productos : productos.filter((p) => p.categoria === filtro)
   const cuantos = (slug) => lista.find((c) => c.slug === slug)?.n || 0
@@ -355,7 +357,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
       className="fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-humo partido:grid partido:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] partido:overflow-hidden">
 
       {/* Mesa: la caja es la protagonista. Arriba y fija en celular; mitad izquierda a pantalla completa en compu. */}
-      <Mesa total={total} cerrando={cerrando} onCerrar={onCerrar} onPedir={pedir} onVaciar={() => setCaja([])}>
+      <Mesa total={total} importe={importe} cerrando={cerrando} onCerrar={onCerrar} onPedir={pedir} onVaciar={() => setCaja([])}>
         <Escenario unidades={unidades} total={total} cerrando={cerrando} escenarioRef={escenario} desde={desde} />
       </Mesa>
 
@@ -433,6 +435,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
                   </div>
                   <p className="mt-2.5 line-clamp-2 min-h-[2.5em] text-[13px] leading-tight font-bold text-crema">{p.nombre}</p>
                   <p className="mt-0.5 truncate text-[11px] text-crema/50">{p.presentaciones?.[0]}</p>
+                  <p className="mt-1 text-sm font-bold text-oro">{pesos(precioCaja(p.slug))} <span className="text-xs font-normal text-crema/75">por unidad</span></p>
                 </motion.li>
               )
             })}
@@ -457,7 +460,7 @@ const MOTAS = Array.from({ length: 22 }, (_, i) => ({
 const LUCES_CAJA = ['#ffcf72', '#f08583', '#a2dfb7', '#ffcf72', '#ffcf72', '#f08583', '#a2dfb7', '#ffcf72', '#ffcf72']
 
 // La mesa de madera con la caja: luz cálida que sigue al puntero y polvo en el aire.
-function Mesa({ children, total, cerrando, onCerrar, onPedir, onVaciar }) {
+function Mesa({ children, total, importe, cerrando, onCerrar, onPedir, onVaciar }) {
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
   const sx = useSpring(mx, { stiffness: 120, damping: 18 })
@@ -528,7 +531,7 @@ function Mesa({ children, total, cerrando, onCerrar, onPedir, onVaciar }) {
           <motion.button onClick={onPedir} disabled={!total || cerrando} whileTap={{ scale: .97 }}
             className="relative inline-flex min-h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-munich px-5 text-sm font-bold tracking-wide text-crema uppercase shadow-lg transition-colors hover:bg-munich-deep disabled:opacity-40">
             {total > 0 && !cerrando && <span aria-hidden className="brillo-boton absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent" />}
-            <PackageCheck size={18} /> {cerrando ? 'Cerrando tu caja…' : total ? `Pedir mi caja (${total})` : 'Pedir mi caja'}
+            <PackageCheck size={18} /> {cerrando ? 'Cerrando tu caja…' : <>Pedir mi caja <span aria-live="polite">· {pesos(importe)}</span></>}
           </motion.button>
           <button onClick={onVaciar} disabled={!total || cerrando} aria-label="Vaciar la caja"
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/15 text-crema/80 transition hover:border-munich hover:text-crema disabled:opacity-30"><Trash2 size={18} /></button>

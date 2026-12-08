@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { categorias, marca } from '../data/seed'
+import { pesos, precioCaja, subtotalCaja } from './preciosCaja'
 
 const KEY = 'nm-pedido-v2'
 const leer = () => {
@@ -15,12 +16,12 @@ export function usePedido() {
 
   const id = (slug, pres) => `${slug}::${pres || ''}`
 
-  const agregar = (producto, presentacion, cantidad = 1) =>
+  const agregar = (producto, presentacion, cantidad = 1, { deCaja = false } = {}) =>
     setItems((prev) => {
-      const k = id(producto.slug, presentacion)
+      const k = id(producto.slug, presentacion) + (deCaja ? '::caja' : '')
       const ex = prev.find((i) => i.id === k)
       if (ex) return prev.map((i) => (i.id === k ? { ...i, cantidad: i.cantidad + cantidad } : i))
-      return [...prev, { id: k, slug: producto.slug, nombre: producto.nombre, categoria: producto.categoria, imagen_url: producto.imagen_url, presentacion, cantidad }]
+      return [...prev, { id: k, slug: producto.slug, nombre: producto.nombre, categoria: producto.categoria, imagen_url: producto.imagen_url, presentacion, cantidad, deCaja }]
     })
 
   const cambiar = (k, delta) =>
@@ -48,7 +49,7 @@ export function mensajePedido(items, { nombre = '', email = '', telefono = '', t
 
   const detalle = grupos
     .filter((g) => g.lista.length)
-    .map((g) => `*${g.titulo.toUpperCase()}*\n${g.lista.map((i) => `• ${i.cantidad} × ${i.nombre}${i.presentacion ? ` (${i.presentacion})` : ''}`).join('\n')}`)
+    .map((g) => `*${g.titulo.toUpperCase()}*\n${g.lista.map((i) => `• ${i.cantidad} × ${i.nombre}${i.presentacion ? ` (${i.presentacion})` : ''}${i.deCaja ? ` · ${pesos(precioCaja(i.slug) * i.cantidad)}` : ''}`).join('\n')}`)
     .join('\n\n')
 
   const unidades = items.reduce((a, i) => a + i.cantidad, 0)
@@ -67,9 +68,10 @@ export function mensajePedido(items, { nombre = '', email = '', telefono = '', t
     detalle,
     '',
     `🧾 *Total:* ${unidades} ${unidades === 1 ? 'unidad' : 'unidades'} en ${items.length} ${items.length === 1 ? 'producto' : 'productos'}`,
+    items.some((i) => i.deCaja) && `*${items.every((i) => i.deCaja) ? 'Total de productos' : 'Subtotal de la caja'}:* ${pesos(subtotalCaja(items))}`,
     t(comentario) ? `📝 *Comentarios:* ${t(comentario)}` : false,
     '',
-    '¿Me confirman disponibilidad y precio? Gracias.',
+    items.length && items.every((i) => i.deCaja) ? '¿Me confirman disponibilidad? Gracias.' : '¿Me confirman disponibilidad y precio? Gracias.',
   ]
   return lineas.filter((l) => l !== false && l !== undefined).join('\n').replace(/\n{3,}/g, '\n\n')
 }
