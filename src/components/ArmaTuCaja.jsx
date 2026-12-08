@@ -367,9 +367,19 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
         {empresarial ? (
           <figure className="flex flex-col items-center justify-center gap-2 px-4 text-center">
             {modeloEmpresarial === 0 && (
-              <div className="flex items-center justify-center gap-2">
-                <img src="/img/marca/caja-regalo.webp" alt="Tapa ilustrada de la caja negra del reel" className="max-h-[55cqh] w-[46%] rounded-lg object-contain" />
-                <img src="/img/marca/caja-regalo-abierta.webp" alt="Caja negra del reel abierta con fiambres envasados" className="max-h-[55cqh] w-[46%] rounded-lg object-contain" />
+              <div className="relative aspect-video w-full">
+                <img src="/img/marca/caja-empresarial-standard.webp" alt="Caja empresarial Standard negra abierta, con ilustraciones y el logo rojo de Nuevo Munich"
+                  width="1280" height="720" decoding="async" className="block h-full w-full" />
+                <motion.div aria-hidden className="pointer-events-none absolute inset-x-[14%] top-[47%] bottom-[21%] grid grid-cols-5 items-end"
+                  animate={cerrando ? { opacity: 0, y: 8 } : { opacity: 1, y: 0 }}>
+                  <AnimatePresence>
+                    {unidades.slice(0, 5).map((unidad) => (
+                      <motion.img key={unidad.key} src={unidad.src} alt="" draggable={false}
+                        initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                        className="h-full min-h-0 w-full object-contain object-bottom drop-shadow-md" />
+                    ))}
+                  </AnimatePresence>
+                </motion.div>
               </div>
             )}
             <figcaption className="font-display text-xl leading-tight text-crema sm:text-3xl">{modeloCaja}</figcaption>
