@@ -32,8 +32,8 @@ export default function PopupNovedad({ onCerrar, onAbrirCaja }) {
 
         <div className="relative overflow-hidden rounded-3xl bg-humo">
           <button onClick={abrirCaja} tabIndex={-1} aria-label="Armá tu caja" className="relative block w-full cursor-pointer overflow-hidden">
-            <motion.img src="/img/marca/popup-arma-tu-caja.webp" alt=""
-              width="1200" height="720" className="block max-h-[50dvh] w-full object-cover"
+            <motion.img src="/img/marca/popup-arma-tu-caja.webp" alt="Caja de cartón Nuevo Munich con fiambres envasados"
+              width="1200" height="720" className="mx-auto block h-auto max-h-[50dvh] w-full object-contain"
               initial={{ scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 6, ease: 'easeOut' }} />
             {/* Brillo que cruza la imagen */}
             <motion.span aria-hidden className="pointer-events-none absolute inset-y-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent"
