@@ -324,6 +324,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
   }, [caja])
 
   const porSlug = useMemo(() => Object.fromEntries(productos.map((p) => [p.slug, p])), [productos])
+  const surtidoStandard = opcionesCajaEmpresarial[0].surtido
   const lista = caja.filter((c) => porSlug[c.slug])
   const total = lista.reduce((a, c) => a + c.n, 0)
   const importe = lista.reduce((a, c) => a + c.n * precioCaja(c.slug), 0)
@@ -351,7 +352,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
     if (!total || cerrando) return
     setCerrando(true)
     setTimeout(() => {
-      onPedir(lista.map((c) => ({ producto: porSlug[c.slug], presentacion: c.pres, cantidad: c.n })), modeloCaja)
+      onPedir(lista.map((c) => ({ producto: porSlug[c.slug], presentacion: c.pres, cantidad: c.n })))
       setCaja([])
       setCerrando(false)
     }, 2700)
@@ -373,8 +374,8 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
                 <motion.div aria-hidden className="pointer-events-none absolute inset-x-[14%] top-[47%] bottom-[21%] grid grid-cols-5 items-end"
                   animate={cerrando ? { opacity: 0, y: 8 } : { opacity: 1, y: 0 }}>
                   <AnimatePresence>
-                    {unidades.slice(0, 5).map((unidad) => (
-                      <motion.img key={unidad.key} src={unidad.src} alt="" draggable={false}
+                    {surtidoStandard.filter(({ slug }) => porSlug[slug]).map(({ slug }) => (
+                      <motion.img key={slug} src={foto(porSlug[slug])} alt="" draggable={false}
                         initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
                         className="h-full min-h-0 w-full object-contain object-bottom drop-shadow-md" />
                     ))}
@@ -421,7 +422,8 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
             )
           })}
         </div>
-        {empresarial && <CajaRegalo seleccion={modeloEmpresarial} onSeleccion={setModeloEmpresarial} />}
+        {empresarial ? <CajaRegalo seleccion={modeloEmpresarial} onSeleccion={setModeloEmpresarial} /> : (
+          <>
 
         {/* Filtros fijos arriba mientras se recorre la lista */}
         <div className="sticky top-[max(46svh,300px)] z-10 -mx-4 mt-4 bajo:mt-2 bg-humo/90 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 partido:top-0 lg:-mx-10 lg:px-10 bajo:py-2">
@@ -490,6 +492,8 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
           { icono: Star, texto: 'Variedad de fiambres' },
           { icono: ThumbsUp, texto: 'Sabor incomparable' },
         ]} />
+          </>
+        )}
       </div>
     </motion.div>
   )
@@ -569,19 +573,19 @@ function Mesa({ children, total, importe, empresarial, cerrando, onCerrar, onPed
         </div>
 
         {/* Pedir: abajo de la mesa en compu; en celular va fija abajo de la pantalla */}
-        <div className="fixed bottom-[max(.75rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-[min(20rem,calc(100%-2rem))] -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-black/60 p-1.5 shadow-[0_10px_30px_rgba(0,0,0,.6)] backdrop-blur-md partido:absolute partido:bottom-3 partido:w-[min(22rem,calc(100%-2rem))] lg:bottom-6 partido:bg-black/45 partido:p-2">
+        {!empresarial && <div className="fixed bottom-[max(.75rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-[min(20rem,calc(100%-2rem))] -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-black/60 p-1.5 shadow-[0_10px_30px_rgba(0,0,0,.6)] backdrop-blur-md partido:absolute partido:bottom-3 partido:w-[min(22rem,calc(100%-2rem))] lg:bottom-6 partido:bg-black/45 partido:p-2">
           <motion.button onClick={onPedir} disabled={!total || cerrando} whileTap={{ scale: .97 }}
             className="relative inline-flex min-h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-munich px-5 text-sm font-bold tracking-wide text-crema uppercase shadow-lg transition-colors hover:bg-munich-deep disabled:opacity-40">
             {total > 0 && !cerrando && <span aria-hidden className="brillo-boton absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent" />}
             <PackageCheck size={18} />
             <span className="flex flex-col items-start py-1 leading-tight">
               <span>{cerrando ? 'Cerrando tu caja…' : 'Pedir mi caja'}</span>
-              <span aria-live="polite" className="text-xs normal-case tracking-normal">{empresarial ? 'Subtotal de productos' : 'Total de la caja'} · {pesos(importe)}</span>
+              <span aria-live="polite" className="text-xs normal-case tracking-normal">Total de la caja · {pesos(importe)}</span>
             </span>
           </motion.button>
           <button onClick={onVaciar} disabled={!total || cerrando} aria-label="Vaciar la caja"
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/15 text-crema/80 transition hover:border-munich hover:text-crema disabled:opacity-30"><Trash2 size={18} /></button>
-        </div>
+        </div>}
       </div>
     </div>
   )
