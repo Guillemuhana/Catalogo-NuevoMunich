@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useAnimate, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Award, BadgeCheck, Minus, PackageCheck, Plus, Star, ThumbsUp, Trash2, Wine } from 'lucide-react'
+import { ArrowLeft, Award, BadgeCheck, Minus, PackageCheck, Plus, Star, ThumbsUp, Trash2 } from 'lucide-react'
 import { fotosDe, miniatura } from '../lib/data'
 import { pesos, precioCaja } from '../lib/preciosCaja'
 import { marca } from '../data/seed'
@@ -399,18 +399,18 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onCerrar })
                   alt={modeloEmpresarial === 1 ? 'Caja de madera con tapa de vidrio y tres compartimentos' : 'Caja Premium de madera con tapa de vidrio y siete compartimentos'}
                   width="1200" height="800" decoding="async" className="block h-full w-full rounded-lg" />
                 {modeloEmpresarial === 1 ? (
-                  <div className="absolute inset-x-[19%] top-[45%] bottom-[24%] grid grid-cols-3 items-center gap-[5%]">
-                    <span className="flex flex-col items-center gap-1 text-[clamp(.55rem,1.2vw,.875rem)] font-bold text-[#441521]">
-                      <Wine aria-hidden className="h-auto w-1/3" /> Vino
-                    </span>
+                  <div className="absolute inset-x-[17%] top-[34%] bottom-[24%] grid grid-cols-3 items-end gap-[3%]">
+                    <img src="/img/marca/vino-sin-etiqueta.webp" alt="Botella de vino sin etiqueta"
+                      width="200" height="768" className="h-full min-h-0 w-full object-contain object-bottom drop-shadow-md" />
                     {[salameCajaMadera.slug, embutidoMadera].map((slug) => porSlug[slug] && (
-                      <img key={slug} src={foto(porSlug[slug])} alt="" className="h-full min-h-0 w-full object-contain drop-shadow-md" />
+                      <img key={slug} src={foto(porSlug[slug])} alt=""
+                        className="h-full min-h-0 w-full origin-bottom scale-125 object-contain object-bottom drop-shadow-md" />
                     ))}
                   </div>
                 ) : (
                   opcionesCajaEmpresarial[2].surtido.map(({ slug }, indice) => porSlug[slug] && (
                     <img key={slug} src={foto(porSlug[slug])} alt="" style={compartimentosPremium[indice]}
-                      className="absolute object-contain drop-shadow-md" />
+                      className="absolute origin-bottom scale-145 object-contain drop-shadow-md last:origin-center" />
                   ))
                 )}
               </div>
