@@ -372,7 +372,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
   return (
     <motion.div id="arma-tu-caja" role="dialog" aria-modal aria-label="Armá tu caja de productos" data-lenis-prevent
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .4 }}
-      className={`fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-humo partido:grid partido:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] partido:overflow-hidden ${empresarial ? 'lg:partido:grid-cols-[minmax(0,3fr)_minmax(20rem,1fr)]' : ''}`}>
+      className={`fixed inset-0 z-[45] overflow-y-auto overscroll-contain bg-humo partido:grid partido:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] partido:overflow-hidden ${empresarial ? 'lg:partido:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]' : ''}`}>
 
       {/* Mesa: la caja es la protagonista. Arriba y fija en celular; mitad izquierda a pantalla completa en compu. */}
       <Mesa total={total} importe={importe} empresarial={empresarial} cerrando={cerrando} onCerrar={onCerrar} onPedir={pedir} onVaciar={() => setCaja([])}>
@@ -428,10 +428,10 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
           className="relative isolate grid grid-cols-[minmax(0,1fr)_clamp(3.5rem,21cqi,7rem)] items-start gap-2.5 py-1 @min-[40rem]:grid-cols-[minmax(0,1fr)_clamp(7rem,20cqi,11rem)] @min-[40rem]:items-center @min-[40rem]:gap-4">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_28%_55%,#c8102e25,transparent_68%)]" />
           <div className="min-w-0">
-            <h2 className="font-display text-[clamp(2rem,10cqi,4rem)] leading-[.95] font-bold text-crema @min-[40rem]:text-[clamp(2.85rem,12cqi,7.25rem)] bajo:text-[clamp(2rem,10.5cqi,4rem)]">Armá tu caja</h2>
+            <h2 className={`font-display text-[clamp(2rem,10cqi,4rem)] leading-[.95] font-bold text-crema @min-[40rem]:text-[clamp(2.85rem,12cqi,7.25rem)] bajo:text-[clamp(2rem,10.5cqi,4rem)] ${empresarial ? 'lg:partido:text-[clamp(2.5rem,6cqi,3.5rem)]' : ''}`}>Armá tu caja</h2>
             <div className="mt-3 flex items-center gap-3 bajo:mt-2">
               <span aria-hidden className="h-px w-5 shrink-0 bg-[#f7d991]/65 sm:w-9" />
-              <p className="font-pincel text-[clamp(1.875rem,7cqi,4.125rem)] leading-tight text-[#f7d991] [text-shadow:0_1px_14px_#f7d99135] bajo:text-[1.625rem]">Para estas fiestas</p>
+              <p className={`font-pincel text-[clamp(1.875rem,7cqi,4.125rem)] leading-tight text-[#f7d991] [text-shadow:0_1px_14px_#f7d99135] bajo:text-[1.625rem] ${empresarial ? 'lg:partido:text-[clamp(1.65rem,4cqi,2.25rem)]' : ''}`}>Para estas fiestas</p>
               <span aria-hidden className="hidden h-px w-12 bg-gradient-to-r from-[#f7d991]/70 to-transparent sm:block sm:w-24" />
             </div>
             <p className="mt-3 max-w-md text-base leading-snug text-crema/90 md:text-lg bajo:hidden">
@@ -600,7 +600,7 @@ function Mesa({ children, total, importe, empresarial, cerrando, onCerrar, onPed
 
         {/* La caja, lo más grande posible según el lugar disponible */}
         <div className={`relative flex min-h-0 flex-1 items-center justify-center px-2 lg:px-8 lg:landscape:px-0 partido:pb-[4.5rem] lg:pb-24 ${empresarial ? 'lg:partido:px-4 lg:partido:pb-0' : ''}`} style={{ containerType: 'size' }}>
-          <div className={`w-[min(100cqw,108cqh)] -translate-y-7 partido:w-[min(100cqw,100cqh)] partido:translate-y-0 lg:landscape:w-[min(100cqw,114cqh)] ${empresarial ? 'lg:partido:w-[min(100cqw,calc((100cqh_-_3rem)*1.5))]' : ''}`}>
+          <div className={`w-[min(100cqw,108cqh)] -translate-y-7 partido:w-[min(100cqw,100cqh)] partido:translate-y-0 lg:landscape:w-[min(100cqw,114cqh)] ${empresarial ? 'lg:partido:w-[min(100cqw,55rem,calc((100cqh_-_3rem)*1.5))]' : ''}`}>
             {children}
           </div>
         </div>
