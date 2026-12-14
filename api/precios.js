@@ -1,3 +1,4 @@
+import { preciosCatalogo } from '../src/data/preciosCatalogo.js'
 import { verificarPreciosCatalogo } from '../server/precios.js'
 import { dependencias } from '../server/config.js'
 
@@ -12,6 +13,11 @@ export default async function handler(req, res) {
     res.status(200).json(Object.fromEntries(filas.map((p) => [p.slug, Number(p.precio)])))
   } catch (e) {
     console.error('[precios]', e)
+    if (process.env.VERCEL_ENV === 'production') {
+      res.setHeader('Cache-Control', 'no-store')
+      res.setHeader('X-Precios-Origen', 'catalogo')
+      return res.status(200).json(Object.fromEntries(preciosCatalogo))
+    }
     res.status(500).json({ error: 'No se pudieron cargar los precios.' })
   }
 }

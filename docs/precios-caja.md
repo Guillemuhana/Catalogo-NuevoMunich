@@ -1,8 +1,8 @@
-# Propuesta del 10 de diciembre de 2026
+# Precios del 10 de diciembre de 2026
 
-Importes en pesos por presentación. Pesos aproximados. Los 39 precios de prueba son de $1.500 cada uno. Pendiente de aprobación.
+Importes en pesos por presentación. Pesos aproximados. Lista confirmada para los 39 productos.
 
-| Categoría | Producto | Presentación de la caja | Precio propuesto |
+| Categoría | Producto | Presentación de la caja | Precio |
 |---|---|---|---:|
 | feteados | Bondiola | Feteado | $10.000 |
 | feteados | Arrollado de Pollo | Feteado | $8.000 |

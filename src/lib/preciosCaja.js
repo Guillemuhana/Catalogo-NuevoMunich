@@ -1,10 +1,7 @@
-import { pagosOnline } from './checkout'
-
 import { preciosCatalogo } from '../data/preciosCatalogo'
 
-// En producción mantenemos las consultas por WhatsApp si falla la lista online.
-const preciosCaja = pagosOnline && import.meta.env.VITE_DEPLOY_ENV !== 'production'
-  ? new Map() : new Map(preciosCatalogo)
+// El catálogo conserva sus importes aunque la consulta falle o llegue incompleta.
+const preciosCaja = new Map(preciosCatalogo)
 
 export const precioCaja = (slug) => preciosCaja.get(slug) ?? null
 
@@ -12,10 +9,12 @@ export async function cargarPreciosCaja() {
   const r = await fetch('/api/precios')
   if (!r.ok) throw new Error('No se pudieron cargar los precios')
   const datos = await r.json()
-  preciosCaja.clear()
+  const prueba = import.meta.env.VITE_DEPLOY_ENV === 'preview'
   for (const [slug, precio] of Object.entries(datos)) {
     const valor = Number(precio)
-    if (Number.isFinite(valor) && valor > 0) preciosCaja.set(slug, valor)
+    if (Number.isFinite(valor) && valor > 0 && (prueba || preciosCatalogo.get(slug) === valor)) {
+      preciosCaja.set(slug, valor)
+    }
   }
   return preciosCaja.size
 }
