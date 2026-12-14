@@ -258,3 +258,16 @@ test('checkout: distingue errores de autorización sin guardar el contenido de M
   const pedido = [...e.repo.pedidos.values()][0]
   assert.equal(pedido.error, 'orden-401-email,invalid_credentials')
 })
+
+test('producción rechaza precios de prueba antes de guardar o pedir una orden', async () => {
+  const e = entorno()
+  const deps = { ...e.deps, config: { ...cfg, produccion: true } }
+  const slug = 'salchichas-salchicha-tipo-frankfurt'
+  deps.repo.preciosPorSlugs = async () => [{ slug, precio: 1500, activo: true }]
+  const body = { intento_id: crypto.randomUUID(), items: [{ slug, cantidad: 1 }], cliente }
+  await assert.rejects(crearCheckout(body, deps), /precio cambió/)
+  assert.equal(e.repo.pedidos.size, 0)
+  assert.equal(e.mp.llamadas.crear, 0)
+  deps.repo.preciosPorSlugs = async () => [{ slug, precio: '13000.00', activo: true }]
+  assert.equal((await crearCheckout(body, deps)).total, '13000.00')
+})

@@ -1,4 +1,4 @@
-import { ErrorCarrito, cotizar, normalizarItems } from './precios.js'
+import { ErrorCarrito, cotizar, normalizarItems, verificarPreciosCatalogo } from './precios.js'
 import { estadoDesdeOrden, firmaValida } from './mercadoPago.js'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -40,6 +40,7 @@ export async function crearCheckout(body, { repo, mp, config, nombres }) {
   const items = normalizarItems(body.items)
   const cliente = limpiarCliente(body.cliente)
   const precios = await repo.preciosPorSlugs(items.map((i) => i.slug))
+  if (config.produccion) verificarPreciosCatalogo(precios)
   const { lineas, total } = cotizar(items, precios, nombres)
 
   const { pedido, duplicado } = await repo.insertarPedido(

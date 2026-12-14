@@ -1,3 +1,5 @@
+import { preciosCatalogo } from '../src/data/preciosCatalogo.js'
+
 // Cotiza un carrito con los precios del servidor. Nunca usa importes que vengan del navegador.
 
 export class ErrorCarrito extends Error {
@@ -42,4 +44,12 @@ export function cotizar(items, precios, nombres = new Map()) {
     }
   })
   return { lineas, total: (centavos / 100).toFixed(2) }
+}
+
+export function verificarPreciosCatalogo(filas) {
+  for (const { slug, precio } of filas) {
+    if (!preciosCatalogo.has(slug) || preciosCatalogo.get(slug) !== Number(precio)) {
+      throw new ErrorCarrito('El precio cambió. Consultanos por WhatsApp antes de pagar.', 409)
+    }
+  }
 }
