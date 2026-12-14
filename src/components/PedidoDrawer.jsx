@@ -40,7 +40,7 @@ function validar(c) {
 }
 
 const campo = 'w-full rounded-xl border border-white/10 bg-humo/60 px-3.5 py-3 text-base text-crema outline-none transition placeholder:text-crema/35 focus:border-oro/60 md:text-sm'
-const pasos = ['Pedido', 'Datos y entrega', 'Pago']
+const pasos = ['Pedido', 'Datos y entrega', pagosOnline ? 'Pago' : 'Confirmar']
 
 function Opciones({ valor, opciones, onCambio, etiqueta }) {
   return (
@@ -77,7 +77,7 @@ export default function PedidoDrawer({ pedido, onCaja, onCerrar }) {
   const motivo = empresarial ? 'Las cajas empresariales se cotizan por WhatsApp.'
     : !soloCaja ? 'Hay productos fuera de la caja. Coordiná el pedido completo por WhatsApp.'
     : importe === null ? 'No pudimos confirmar todos los precios. Volvé a cargar la página o consultanos por WhatsApp.'
-    : !pagosOnline ? 'Esta versión solo permite simular el pago.'
+    : !pagosOnline ? (prueba ? 'Esta versión solo permite simular el pago.' : 'Enviá el pedido por WhatsApp para coordinar el pago y la entrega.')
     : disponible === false ? 'El pago online no está disponible en esta tienda. Tus datos están completos.'
     : ''
 
@@ -243,7 +243,7 @@ export default function PedidoDrawer({ pedido, onCaja, onCerrar }) {
                 {motivo ? <p role="status" className="text-sm text-oro">{motivo} {soloCaja && disponible === false && <button className="underline" onClick={() => { setDisponible(null); setIntento(v => v + 1) }}>Reintentar</button>}</p>
                   : disponible === null ? <p role="status">Verificando Mercado Pago…</p>
                   : <PagarMercadoPago items={items} cliente={c} importe={importe} />}
-                {!pagosOnline && soloCaja && <MercadoPagoDemo concepto="Caja armada Nuevo Munich" importe={importe} alcance="Solo productos de la caja." />}
+                {prueba && !pagosOnline && soloCaja && <MercadoPagoDemo concepto="Caja armada Nuevo Munich" importe={importe} alcance="Solo productos de la caja." />}
                 <a href={linkWhatsApp(mensajePedido(items, c), marca.whatsappBot)} target="_blank" rel="noreferrer"
                   className={'flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-bold ' + (motivo ? 'bg-[#25D366] text-humo' : 'text-crema/80 underline')}>
                   <MessageCircle size={17}/>Enviar pedido por WhatsApp

@@ -1,10 +1,10 @@
 import { pagosOnline } from './checkout'
 
-// Precios por slug. Con pagos online se cargan desde el servidor (/api/precios);
-// si no, cada unidad muestra $1 como valor provisorio.
-const preciosCaja = new Map()
+import { preciosCatalogo } from '../data/preciosCatalogo'
 
-export const precioCaja = (slug) => preciosCaja.get(slug) ?? (pagosOnline ? null : 1)
+const preciosCaja = pagosOnline ? new Map() : preciosCatalogo
+
+export const precioCaja = (slug) => preciosCaja.get(slug) ?? null
 
 export async function cargarPreciosCaja() {
   const r = await fetch('/api/precios')

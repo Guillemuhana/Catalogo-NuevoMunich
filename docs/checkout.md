@@ -2,7 +2,7 @@
 
 Cobro de la **caja armada** con Checkout Pro (API de Orders). La plata va a la cuenta de **Cristian**: la app "Nuevo Munich Tienda Online" se creó dentro de su cuenta, con Guille como colaborador (rol Desarrollador web).
 
-Está todo **apagado por defecto**. Con las variables vacías, el sitio muestra el mismo botón de demostración de siempre.
+Está todo **apagado por defecto**. Con las variables vacías, la tienda recibe pedidos por WhatsApp. La demostración solo se muestra en Preview.
 
 ## Cómo funciona
 
@@ -46,7 +46,7 @@ Está todo **apagado por defecto**. Con las variables vacías, el sitio muestra 
 ## Para activarlo (en este orden)
 
 1. **Supabase:** correr la migración en un proyecto **de pruebas**. El proyecto actual también tiene el CRM, PECIFA y otros sistemas.
-2. **Precios:** cargar en `tienda_precios` los precios **reales** confirmados por Cristian. Hoy la web usa $1 por unidad como valor provisorio.
+2. **Precios:** cargar en `tienda_precios` los precios **reales** confirmados por Cristian. Con los pagos apagados, los pedidos por WhatsApp usan src/data/preciosCatalogo.js.
 3. **Mercado Pago (prueba):** en la app, ir a *Webhooks* > modo Prueba, poner `https://<sitio>/api/mercado-pago-webhook`, elegir el evento **Order** y copiar la clave secreta en `MP_WEBHOOK_SECRET`.
 4. **Vercel (Preview):** cargar las variables de `.env.example` con las credenciales **de prueba**, `TIENDA_COBROS_HABILITADOS=1` y `VITE_PAGOS_ONLINE=1`.
 5. Configurar MP_COLLECTOR_ID con el identificador del vendedor del entorno de prueba y volver a desplegar la rama. Probar con las cuentas y tarjetas de prueba de Mercado Pago: aprobado, rechazado y pendiente.
