@@ -44,7 +44,7 @@ export function linkWhatsApp(texto, numero = marca.whatsapp) {
 }
 
 // Mensaje del pedido, agrupado por categoría en el orden del catálogo.
-export function mensajePedido(items, { nombre = '', email = '', telefono = '', tipo = '', razonSocial = '', cuit = '', entrega = 'Retiro en local', direccion = '', localidad = '', horario = '', comentario = '' } = {}) {
+export function mensajePedido(items, { nombre = '', email = '', telefono = '', entrega = 'Retiro en local', direccion = '', localidad = '', horario = '', comentario = '' } = {}) {
   const grupos = categorias
     .slice()
     .sort((a, b) => a.orden - b.orden)
@@ -71,7 +71,6 @@ export function mensajePedido(items, { nombre = '', email = '', telefono = '', t
     '🛒 *NUEVO PEDIDO · CATÁLOGO WEB*',
     '',
     t(nombre) ? `👤 *Cliente:* ${t(nombre)}` : false,
-    tipo === 'Comercio' && t(razonSocial) ? `🏪 *Comercio:* ${t(razonSocial)}${t(cuit) ? ` · CUIT ${t(cuit)}` : ''}` : false,
     t(telefono) ? `📱 *WhatsApp:* ${t(telefono)}` : false,
     t(email) ? `✉️ *Email:* ${t(email)}` : false,
     `📦 *Entrega:* ${entrega}`,

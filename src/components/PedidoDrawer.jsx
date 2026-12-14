@@ -10,11 +10,16 @@ import PagarMercadoPago from './PagarMercadoPago'
 import { pagosOnline } from '../lib/checkout'
 
 const CLAVE = 'nm-cliente-v2'
-const VACIO = { nombre: '', email: '', telefono: '', tipo: 'Consumidor final', razonSocial: '', cuit: '', entrega: 'Retiro en fábrica', direccion: '', localidad: '', horario: '', comentario: '' }
+const VACIO = { nombre: '', email: '', telefono: '', entrega: 'Retiro en fábrica', direccion: '', localidad: '', horario: '', comentario: '' }
 const leerCliente = () => {
   try {
     const viejo = localStorage.getItem('nm-cliente') || ''
-    return { ...VACIO, nombre: viejo, ...JSON.parse(localStorage.getItem(CLAVE) || '{}'), comentario: '' }
+    const guardado = JSON.parse(localStorage.getItem(CLAVE) || '{}')
+    const datos = { ...VACIO, nombre: viejo }
+    for (const k of Object.keys(VACIO)) {
+      if (k !== 'comentario' && typeof guardado[k] === 'string') datos[k] = guardado[k]
+    }
+    return datos
   } catch { return { ...VACIO } }
 }
 const guardarCliente = (c) => {
@@ -29,7 +34,6 @@ function validar(c) {
   if (c.nombre.trim().length < 3) e.nombre = 'Ingresá tu nombre y apellido, al menos 3 caracteres.'
   if (c.email.trim() && !emailOk(c.email)) e.email = 'Revisá el email o dejalo vacío.'
   if (!telOk(c.telefono)) e.telefono = 'Ingresá el código de área y el número, al menos 8 dígitos.'
-  if (c.tipo === 'Comercio' && c.razonSocial.trim().length < 2) e.razonSocial = 'Ingresá el nombre del comercio.'
   if (c.entrega === 'Delivery' && !c.direccion.trim()) e.direccion = 'Necesitamos la dirección para el delivery.'
   if (c.entrega === 'Delivery' && !c.localidad.trim()) e.localidad = 'Indicá la localidad o barrio.'
   return e
@@ -178,15 +182,6 @@ export default function PedidoDrawer({ pedido, onCaja, onCerrar }) {
               {entrada('nombre', 'Nombre y apellido', { autoComplete: 'name', required: true, maxLength: 80 })}
               {entrada('telefono', 'WhatsApp', { type: 'tel', autoComplete: 'tel', required: true, placeholder: 'Código de área y número', maxLength: 30 })}
               {entrada('email', 'Email para el comprobante (opcional)', { type: 'email', autoComplete: 'email', maxLength: 120 })}
-              <p className="pt-2 text-[11px] tracking-[.3em] text-crema/80 uppercase">Tipo de cliente</p>
-              <Opciones valor={c.tipo} opciones={['Consumidor final', 'Comercio']} onCambio={set('tipo')} etiqueta="Tipo de cliente" />
-              {c.tipo === 'Comercio' && (
-                <div className="grid grid-cols-1 gap-2">
-                  {entrada("razonSocial", "Nombre del comercio")}
-                  {entrada("cuit", "CUIT (opcional)", { inputMode: "numeric" })}
-                </div>
-              )}
-
               <p className="pt-2 text-[11px] tracking-[.3em] text-crema/80 uppercase">Entrega</p>
               <Opciones valor={c.entrega} opciones={['Retiro en local', 'Retiro en fábrica', 'Delivery']} onCambio={set('entrega')} etiqueta="Forma de entrega" />
               {c.entrega === 'Retiro en fábrica' && (
@@ -217,7 +212,6 @@ export default function PedidoDrawer({ pedido, onCaja, onCerrar }) {
               <section className="space-y-1 rounded-2xl border border-white/10 bg-roble/40 p-4 break-words">
                 <button onClick={() => setPaso(1)} className="float-right text-oro underline">Editar datos</button>
                 <p className="font-bold">{c.nombre}</p><p>{c.telefono}</p><p>{c.email}</p>
-                {c.tipo === 'Comercio' && <p>{c.razonSocial} {c.cuit}</p>}
                 <p className="mt-3 font-bold">{c.entrega}</p>
                 <p>{delivery ? [c.direccion, c.localidad].join(', ') : c.entrega === 'Retiro en fábrica' ? marca.fabrica : ''}</p>
                 <p>{c.horario}</p><p>{c.comentario}</p>
