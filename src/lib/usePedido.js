@@ -1,10 +1,15 @@
+import { presentacionesCaja } from '../data/presentacionesCaja'
 import { useEffect, useState } from 'react'
 import { categorias, marca } from '../data/seed'
 import { pesos, precioCaja, subtotalCaja } from './preciosCaja'
 
 const KEY = 'nm-pedido-v2'
 const leer = () => {
-  try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch { return [] }
+  try { return (JSON.parse(localStorage.getItem(KEY)) || []).map(i => {
+    if (!i.deCaja || !presentacionesCaja.has(i.slug)) return i
+    const presentacion = presentacionesCaja.get(i.slug)
+    return { ...i, presentacion, id: i.slug + '::' + presentacion + '::caja' }
+  }) } catch { return [] }
 }
 
 export function usePedido() {

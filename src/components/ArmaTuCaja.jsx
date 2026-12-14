@@ -1,7 +1,8 @@
+import { presentacionesCaja } from '../data/presentacionesCaja'
 import { AnimatePresence, motion, useAnimate, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Award, BadgeCheck, Link2, Minus, PackageCheck, Plus, Star, ThumbsUp, Trash2 } from 'lucide-react'
-import { fotosDe, miniatura } from '../lib/data'
+import { fotosDe, miniatura, respaldoFoto } from '../lib/data'
 import { pesos, precioCaja } from '../lib/preciosCaja'
 import { marca } from '../data/seed'
 import recortes from '../data/recortes.json'
@@ -355,7 +356,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
       const fy = e.top + e.height * (lugar.y - capa * 7) / 100 - alto / 2
       desde.current[`${p.slug}#${n}`] = { dx: origen.left + origen.width / 2 - fx, dy: origen.top + origen.height / 2 - fy, alto: e.height }
     }
-    setCaja((v) => (n ? v.map((c) => (c.slug === p.slug ? { ...c, n: c.n + 1 } : c)) : [...v, { slug: p.slug, pres: p.presentaciones?.[0], n: 1 }]))
+    setCaja((v) => (n ? v.map((c) => (c.slug === p.slug ? { ...c, n: c.n + 1 } : c)) : [...v, { slug: p.slug, n: 1 }]))
   }
   const sacar = (p) => setCaja((v) => v.flatMap((c) => (c.slug !== p.slug ? [c] : c.n > 1 ? [{ ...c, n: c.n - 1 }] : [])))
 
@@ -363,7 +364,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
     if (!total || cerrando) return
     setCerrando(true)
     setTimeout(() => {
-      onPedir(lista.map((c) => ({ producto: porSlug[c.slug], presentacion: c.pres, cantidad: c.n })))
+      onPedir(lista.map((c) => ({ producto: porSlug[c.slug], presentacion: presentacionesCaja.get(c.slug), cantidad: c.n })))
       setCaja([])
       setCerrando(false)
     }, 2700)
@@ -483,7 +484,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
                   {/* Tocar la foto también suma; el botón + flota en la esquina y se abre en [− n +] al tener unidades */}
                   <div onClick={(e) => sumar(p, e.currentTarget.querySelector('[data-foto]')?.getBoundingClientRect())}
                     className="relative aspect-square cursor-pointer overflow-hidden rounded-xl bg-white">
-                    <img src={miniatura(fotosDe(p)[0])} alt="" loading="lazy" decoding="async" data-foto
+                    <img src={miniatura(fotosDe(p)[0])} alt="" loading="lazy" decoding="async" data-foto onError={respaldoFoto}
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                     <span aria-hidden className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent transition-opacity duration-300 ${n ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} />
 
@@ -511,7 +512,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
                     </motion.div>
                   </div>
                   <p className="mt-2.5 line-clamp-2 min-h-[2.5em] text-[13px] leading-tight font-bold text-crema">{p.nombre}</p>
-                  <p className="mt-0.5 truncate text-[11px] text-crema/50">{p.presentaciones?.[0]}</p>
+                  <p className="mt-0.5 truncate text-[11px] text-crema/50">{presentacionesCaja.get(p.slug)}</p>
                   <p className="mt-1 text-sm font-bold text-oro">{pesos(precioCaja(p.slug))} <span className="text-xs font-normal text-crema/75">por unidad</span></p>
                 </motion.li>
               )

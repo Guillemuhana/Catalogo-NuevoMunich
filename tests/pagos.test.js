@@ -53,7 +53,7 @@ const precios = [
   { slug: 'sin-stock', precio: '100', activo: false },
 ]
 const cliente = { nombre: 'Juana Pérez', telefono: '351 555-1234', email: 'juana@example.com', entrega: 'Retiro en local' }
-const cfg = { cobrosHabilitados: true, sitioUrl: 'https://tienda.test', webhookUrl: 'https://tienda.test/api/mercado-pago-webhook', webhookSecreto: SECRETO, collectorId: COLLECTOR }
+const cfg = { cobrosHabilitados: true, sitioUrl: 'https://tienda.test', webhookSecreto: SECRETO, collectorId: COLLECTOR }
 
 function entorno() {
   const repo = repoMemoria(precios); const mp = mpFalso()
@@ -238,4 +238,13 @@ test('estados de MP mapeados', () => {
 test('comprobante: escapa HTML del nombre', () => {
   const { html } = armarComprobante({ id: crypto.randomUUID(), total: '10', cliente: { nombre: '<script>' }, items: [] })
   assert.equal(html.includes('<script>'), false)
+})
+
+test('webhook: sin identificador del vendedor no se aprueba una orden sin cuenta', async () => {
+  const e = entorno()
+  const { pedido_id, orderId } = await pedidoPagable(e)
+  Object.assign(e.mp.ordenes.get(orderId), { status: 'processed', status_detail: 'accredited', user_id: null })
+  await procesarNotificacion(notificacion(orderId), { ...e.deps, config: { ...cfg, collectorId: '' } })
+  assert.equal(e.repo.pedidos.get(pedido_id).estado_pago, 'revision')
+  assert.equal(e.avisos.length, 0)
 })

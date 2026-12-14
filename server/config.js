@@ -10,12 +10,12 @@ export const nombres = new Map(productos.map((p) => [p.slug, p.nombre]))
 
 export function config() {
   return {
-    cobrosHabilitados: env.TIENDA_COBROS_HABILITADOS === '1',
+    cobrosHabilitados: env.TIENDA_COBROS_HABILITADOS === '1' &&
+      Boolean(env.MP_ACCESS_TOKEN && env.MP_WEBHOOK_SECRET && env.SUPABASE_URL &&
+        env.SUPABASE_SERVICE_ROLE_KEY && env.SITIO_URL && /^[1-9]\d*$/.test(env.MP_COLLECTOR_ID)),
     sitioUrl: env.SITIO_URL || 'http://localhost:5173',
-    webhookUrl: env.MP_WEBHOOK_URL || '',
     webhookSecreto: env.MP_WEBHOOK_SECRET || '',
     collectorId: env.MP_COLLECTOR_ID || '',
-    descriptor: env.MP_STATEMENT_DESCRIPTOR || '',
   }
 }
 

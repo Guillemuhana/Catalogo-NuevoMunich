@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { linkWhatsApp, mensajePedido } from '../lib/usePedido'
 import { pesos, precioCaja, subtotalCaja } from '../lib/preciosCaja'
 import { marca } from '../data/seed'
-import { miniatura } from '../lib/data'
+import ProductImage from './ProductImage'
 import MercadoPagoDemo from './MercadoPagoDemo'
 import PagarMercadoPago from './PagarMercadoPago'
 import { pagosOnline } from '../lib/checkout'
@@ -79,7 +79,8 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
   const tieneCaja = items.some((i) => i.deCaja)
   const hayEmpresarial = items.some((i) => i.surtidoCaja || i.modeloCaja)
   const importeCaja = subtotalCaja(items)
-  const mostrarMercadoPago = (tieneCaja || hayEmpresarial) && Object.keys(validar(c)).length === 0
+  const pendiente = Object.values(validar(c))[0]
+  const mostrarMercadoPago = (tieneCaja || hayEmpresarial) && !pendiente
 
   return (
     <motion.div className="fixed inset-0 z-50">
@@ -115,9 +116,7 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
                     <motion.li key={i.id} layout initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30, height: 0 }}
                       className="flex items-center gap-4 rounded-2xl border border-white/5 bg-roble/50 p-3">
                       <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white">
-                        {i.imagen_url
-                          ? <img src={miniatura(i.imagen_url)} alt="" className="h-full w-full object-cover" />
-                          : <span className="font-display text-2xl text-munich">{i.nombre[0]}</span>}
+                        <ProductImage producto={i} mini />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className={`text-sm text-crema ${i.surtidoCaja ? '' : 'truncate'}`}>{i.nombre}</p>
@@ -197,7 +196,7 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
         </div>
 
         {items.length > 0 && (
-          <div className="space-y-2 border-t border-white/5 p-5">
+          <div className="max-h-[52dvh] shrink-0 space-y-2 overflow-y-auto border-t border-white/5 p-5">
             {tieneCaja && (
               <div className="space-y-1 pb-2" aria-live="polite">
                 <div className="flex items-baseline justify-between gap-3 font-bold">
@@ -212,6 +211,12 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
               className="flex h-14 items-center justify-center gap-2 rounded-full bg-[#25D366] text-sm font-bold tracking-[.12em] text-humo uppercase transition hover:brightness-110">
               <MessageCircle size={18} /> Enviar pedido por WhatsApp
             </a>
+            {pagosOnline && !hayEmpresarial && (!tieneCaja || pendiente) && (
+              <p role="status" className="text-xs text-oro">
+                {tieneCaja ? 'Para pagar con Mercado Pago, completá tus datos. ' + pendiente
+                  : 'Para pagar con Mercado Pago, agregá productos desde Armá tu caja.'}
+              </p>
+            )}
             {mostrarMercadoPago && (hayEmpresarial ? (
               <div className="flex justify-center">
                 <button type="button" disabled
