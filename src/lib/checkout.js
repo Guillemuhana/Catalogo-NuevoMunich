@@ -18,7 +18,12 @@ export const olvidarIntento = () => { try { sessionStorage.removeItem(CLAVE) } c
 
 export async function iniciarPago(items, cliente) {
   const lista = items.filter((i) => i.deCaja).map((i) => ({ slug: i.slug, cantidad: i.cantidad }))
-  const datos = { nombre: cliente.nombre, email: cliente.email, telefono: cliente.telefono, entrega: cliente.entrega, direccion: cliente.direccion, localidad: cliente.localidad, horario: cliente.horario, comentario: cliente.comentario }
+  const datos = { nombre: cliente.nombre, email: cliente.email, telefono: cliente.telefono, entrega: cliente.entrega, direccion: cliente.entrega === 'Delivery' ? cliente.direccion : '', localidad: cliente.entrega === 'Delivery' ? cliente.localidad : '', horario: cliente.horario, comentario: cliente.comentario }
+  if (cliente.tipo === 'Comercio') {
+    datos.tipo = cliente.tipo
+    datos.razonSocial = cliente.razonSocial
+    datos.cuit = cliente.cuit
+  }
   const intento_id = intentoPara(JSON.stringify([lista, datos]))
   const r = await fetch('/api/checkout', {
     method: 'POST',

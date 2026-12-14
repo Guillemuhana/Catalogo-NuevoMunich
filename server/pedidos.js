@@ -16,6 +16,12 @@ function limpiarCliente(c = {}) {
     horario: txt(c.horario, 40),
     comentario: txt(c.comentario, 400),
   }
+  if (c.tipo === 'Comercio') {
+    cliente.tipo = 'Comercio'
+    cliente.razonSocial = txt(c.razonSocial)
+    cliente.cuit = txt(c.cuit, 20)
+    if (cliente.razonSocial.length < 2) throw new ErrorCarrito('Ingresá el nombre del comercio.')
+  }
   if (cliente.nombre.length < 3) throw new ErrorCarrito('Ingresá tu nombre y apellido.')
   if (cliente.telefono.replace(/\D/g, '').length < 8) throw new ErrorCarrito('Ingresá un WhatsApp con código de área.')
   if (cliente.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cliente.email)) throw new ErrorCarrito('Revisá el email.')

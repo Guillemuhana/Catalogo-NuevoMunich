@@ -1,9 +1,13 @@
 import { crearCheckout } from '../server/pedidos.js'
-import { dependencias } from '../server/config.js'
+import { config, dependencias } from '../server/config.js'
 import { ErrorCarrito } from '../server/precios.js'
 
 // POST /api/checkout  { intento_id, items: [{ slug, cantidad }], cliente }
 export default async function handler(req, res) {
+  if (req.method === 'GET') {
+    res.setHeader('Cache-Control', 'no-store')
+    return res.status(200).json({ habilitado: config().cobrosHabilitados })
+  }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' })
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body

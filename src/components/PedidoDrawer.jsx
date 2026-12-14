@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'motion/react'
-import { Minus, Plus, X, Trash2, MessageCircle, MapPin } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Check, Minus, Plus, X, Trash2, MessageCircle, MapPin } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { linkWhatsApp, mensajePedido } from '../lib/usePedido'
 import { pesos, precioCaja, subtotalCaja } from '../lib/preciosCaja'
 import { marca } from '../data/seed'
@@ -10,7 +10,7 @@ import PagarMercadoPago from './PagarMercadoPago'
 import { pagosOnline } from '../lib/checkout'
 
 const CLAVE = 'nm-cliente-v2'
-const VACIO = { nombre: '', email: '', telefono: '', tipo: 'Consumidor final', razonSocial: '', cuit: '', entrega: 'Retiro en local', direccion: '', localidad: '', horario: '', comentario: '' }
+const VACIO = { nombre: '', email: '', telefono: '', tipo: 'Consumidor final', razonSocial: '', cuit: '', entrega: 'Retiro en fábrica', direccion: '', localidad: '', horario: '', comentario: '' }
 const leerCliente = () => {
   try {
     const viejo = localStorage.getItem('nm-cliente') || ''
@@ -26,9 +26,9 @@ const telOk = (t) => t.replace(/\D/g, '').length >= 8
 
 function validar(c) {
   const e = {}
-  if (c.nombre.trim().length < 3) e.nombre = 'Ingresá tu nombre y apellido.'
+  if (c.nombre.trim().length < 3) e.nombre = 'Ingresá tu nombre y apellido, al menos 3 caracteres.'
   if (c.email.trim() && !emailOk(c.email)) e.email = 'Revisá el email o dejalo vacío.'
-  if (!telOk(c.telefono)) e.telefono = 'Ingresá un WhatsApp con código de área.'
+  if (!telOk(c.telefono)) e.telefono = 'Ingresá el código de área y el número, al menos 8 dígitos.'
   if (c.tipo === 'Comercio' && c.razonSocial.trim().length < 2) e.razonSocial = 'Ingresá el nombre del comercio.'
   if (c.entrega === 'Delivery' && !c.direccion.trim()) e.direccion = 'Necesitamos la dirección para el delivery.'
   if (c.entrega === 'Delivery' && !c.localidad.trim()) e.localidad = 'Indicá la localidad o barrio.'
@@ -36,7 +36,7 @@ function validar(c) {
 }
 
 const campo = 'w-full rounded-xl border border-white/10 bg-humo/60 px-3.5 py-3 text-base text-crema outline-none transition placeholder:text-crema/35 focus:border-oro/60 md:text-sm'
-const Aviso = ({ children }) => (children ? <p className="mt-1 text-xs text-oro">{children}</p> : null)
+const pasos = ['Pedido', 'Datos y entrega', 'Pago']
 
 function Opciones({ valor, opciones, onCambio, etiqueta }) {
   return (
@@ -53,34 +53,69 @@ export default function PedidoDrawer({ pedido, onCaja, onCerrar }) {
   const { items, cambiar, vaciar, total } = pedido
   const [c, setC] = useState(leerCliente)
   const [errores, setErrores] = useState({})
-  const [enviado, setEnviado] = useState(false)
+  const [paso, setPaso] = useState(0)
   const cuerpo = useRef(null)
 
   const set = (k) => (e) => {
-    setC((v) => ({ ...v, [k]: typeof e === 'string' ? e : e.target.value }))
+    const valor = typeof e === 'string' ? e : e.target.value
+    setC((v) => ({ ...v, [k]: valor }))
     setErrores((v) => (v[k] ? { ...v, [k]: undefined } : v))
   }
 
-  const enviar = (ev) => {
-    const e = validar(c)
-    setErrores(e)
-    if (Object.keys(e).length) {
-      ev.preventDefault()
-      // Espera a que se pinten los avisos para llevar la vista al primer campo con error
-      setTimeout(() => cuerpo.current?.querySelector('[data-error="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0)
+  const [disponible, setDisponible] = useState(null)
+  const [intento, setIntento] = useState(0)
+  const titulo = useRef(null)
+  const empresarial = items.some(i => i.surtidoCaja || i.modeloCaja)
+  const soloCaja = items.length > 0 && !empresarial && items.every(i => i.deCaja)
+  const importe = subtotalCaja(items)
+  const delivery = c.entrega === 'Delivery'
+  const prueba = import.meta.env.VITE_DEPLOY_ENV === 'preview'
+  const motivo = empresarial ? 'Las cajas empresariales se cotizan por WhatsApp.'
+    : !soloCaja ? 'Hay productos fuera de la caja. Coordiná el pedido completo por WhatsApp.'
+    : importe === null ? 'No pudimos confirmar todos los precios. Volvé a cargar la página o consultanos por WhatsApp.'
+    : !pagosOnline ? 'Esta versión solo permite simular el pago.'
+    : disponible === false ? 'El pago online no está disponible en esta tienda. Tus datos están completos.'
+    : ''
+
+  useEffect(() => {
+    if (!pagosOnline || !soloCaja) return
+    const ctrl = new AbortController()
+    const limite = setTimeout(() => { ctrl.abort(); setDisponible(false) }, 8000)
+    fetch('/api/checkout', { signal: ctrl.signal, cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (!ctrl.signal.aborted) setDisponible(d?.habilitado === true) })
+      .catch(() => { if (!ctrl.signal.aborted) setDisponible(false) })
+      .finally(() => clearTimeout(limite))
+    return () => { clearTimeout(limite); ctrl.abort() }
+  }, [intento, soloCaja])
+
+  useEffect(() => {
+    cuerpo.current.scrollTop = 0
+    titulo.current.focus({ preventScroll: true })
+  }, [paso])
+
+  const revisar = ev => {
+    ev.preventDefault()
+    const erroresActuales = validar(c)
+    setErrores(erroresActuales)
+    if (Object.keys(erroresActuales).length) {
+      requestAnimationFrame(() => cuerpo.current?.querySelector('[aria-invalid="true"]')?.focus())
       return
     }
     guardarCliente(c)
-    setEnviado(true)
+    setPaso(2)
   }
 
-  const nuevoPedido = () => { vaciar(); setEnviado(false); onCerrar() }
-  const link = linkWhatsApp(mensajePedido(items, c), marca.whatsappBot)
-  const tieneCaja = items.some((i) => i.deCaja)
-  const hayEmpresarial = items.some((i) => i.surtidoCaja || i.modeloCaja)
-  const importeCaja = subtotalCaja(items)
-  const pendiente = importeCaja === null ? 'Faltan precios. Volvé a cargar la página.' : Object.values(validar(c))[0]
-  const mostrarMercadoPago = (tieneCaja || hayEmpresarial) && !pendiente
+  const entrada = (k, label, props = {}) => (
+    <label className="block text-sm font-medium text-crema">
+      {label}
+      <input name={k} value={c[k]} onChange={set(k)} aria-invalid={!!errores[k]}
+        aria-describedby={errores[k] ? 'error-' + k : undefined}
+        className={campo + ' mt-1.5 aria-invalid:border-oro'} {...props} />
+      {errores[k] && <span id={'error-' + k} role="alert" className="mt-1 block text-xs text-oro">{errores[k]}</span>}
+    </label>
+  )
+  const principal = 'flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-oro px-4 text-sm font-bold text-humo hover:brightness-110'
 
   return (
     <motion.div className="fixed inset-0 z-50">
@@ -89,26 +124,27 @@ export default function PedidoDrawer({ pedido, onCaja, onCerrar }) {
       <motion.aside
         initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
         transition={{ type: 'spring', stiffness: 260, damping: 32 }}
-        data-lenis-prevent
+        data-lenis-prevent role="dialog" aria-modal="true" aria-label="Mi pedido"
         className="absolute top-0 right-0 flex h-full w-full max-w-md flex-col border-l border-white/10 bg-carbon"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-white/5 p-6">
-          <div className="min-w-0">
-            <h2 className="truncate font-display text-3xl">Mi pedido</h2>
-            <p className="text-xs text-crema/50">{total} {total === 1 ? 'unidad' : 'unidades'}</p>
+        <header className="shrink-0 border-b border-white/10 px-5 py-4">
+          <div className="flex items-center gap-3">
+            {paso > 0 && <button type="button" aria-label="Volver" onClick={() => setPaso(paso - 1)} className="p-2"><ArrowLeft size={20} /></button>}
+            <h2 ref={titulo} tabIndex={-1} className="flex-1 font-display text-2xl outline-none">{['Mi pedido', 'Tus datos', 'Revisá tu pedido'][paso]}</h2>
+            <button type="button" onClick={onCerrar} className="rounded-full border border-white/20 p-2" aria-label="Cerrar"><X size={18} /></button>
           </div>
-          <button onClick={onCerrar} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 transition hover:rotate-90 hover:bg-munich" aria-label="Cerrar">
-            <X size={18} />
-          </button>
-        </div>
-
-        <div ref={cuerpo} className="flex-1 overflow-y-auto overscroll-contain p-6">
-          {items.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center text-center">
-              <span className="font-display text-6xl text-outline">vacío</span>
-              <p className="mt-4 max-w-xs text-sm text-crema/50">Sumá productos con el botón + y mandanos el pedido por WhatsApp en un toque.</p>
-            </div>
-          ) : (
+          {!!total && <ol className="mt-3 flex justify-between gap-2">
+            {pasos.map((nombre, n) => (
+              <li key={nombre} aria-current={paso === n ? 'step' : undefined} className={'flex flex-1 items-center gap-1 whitespace-nowrap border-t-2 pt-2 text-xs ' + (paso >= n ? 'border-oro text-oro' : 'border-white/15 text-crema/60')}>
+                {n < paso ? <Check size={14} /> : n + 1} {nombre}
+              </li>
+            ))}
+          </ol>}
+        </header>
+        <div ref={cuerpo} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5">
+          {!total ? (
+            <div className="space-y-5 text-center"><p>Tu pedido está vacío.</p><button className={principal} onClick={onCaja}>Armá tu caja</button></div>
+          ) : paso === 0 ? (
             <>
               <ul className="space-y-3">
                 <AnimatePresence initial={false}>
@@ -119,7 +155,7 @@ export default function PedidoDrawer({ pedido, onCaja, onCerrar }) {
                         <ProductImage producto={i} mini />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className={`text-sm text-crema ${i.surtidoCaja ? '' : 'truncate'}`}>{i.nombre}</p>
+                        <p className="text-sm text-crema">{i.nombre}</p>
                         {i.presentacion && <p className="text-xs text-crema/45">{i.presentacion}</p>}
                         {i.modeloCaja && <p className="text-xs text-crema/75">{i.modeloCaja}</p>}
                         {i.surtidoCaja && <p className="mt-1 text-xs text-crema/75">{i.surtidoCaja.join(', ')}</p>}
@@ -134,118 +170,93 @@ export default function PedidoDrawer({ pedido, onCaja, onCerrar }) {
                   ))}
                 </AnimatePresence>
               </ul>
-
-              <div className="mt-6 space-y-3 border-t border-white/5 pt-6">
-                <p className="text-[11px] tracking-[.3em] text-crema/50 uppercase">Tus datos</p>
-                <div data-error={!!errores.nombre}>
-                  <input value={c.nombre} onChange={set('nombre')} placeholder="Nombre y apellido" aria-label="Nombre y apellido" autoComplete="name" className={campo} />
-                  <Aviso>{errores.nombre}</Aviso>
-                </div>
-                <div data-error={!!errores.telefono}>
-                  <input value={c.telefono} onChange={set('telefono')} type="tel" inputMode="tel" placeholder="WhatsApp · ej. 351 555-1234" aria-label="WhatsApp" autoComplete="tel" className={campo} />
-                  <Aviso>{errores.telefono}</Aviso>
-                </div>
-                <div data-error={!!errores.email}>
-                  <input value={c.email} onChange={set('email')} type="email" inputMode="email" placeholder="Email (opcional)" aria-label="Email" autoComplete="email" className={campo} />
-                  <Aviso>{errores.email}</Aviso>
-                </div>
-
-                <p className="pt-2 text-[11px] tracking-[.3em] text-crema/50 uppercase">Tipo de cliente</p>
-                <Opciones valor={c.tipo} opciones={['Consumidor final', 'Comercio']} onCambio={set('tipo')} etiqueta="Tipo de cliente" />
-                {c.tipo === 'Comercio' && (
-                  <div className="grid grid-cols-[1fr_9rem] gap-2">
-                    <div data-error={!!errores.razonSocial}>
-                      <input value={c.razonSocial} onChange={set('razonSocial')} placeholder="Nombre del comercio" aria-label="Nombre del comercio" autoComplete="organization" className={campo} />
-                      <Aviso>{errores.razonSocial}</Aviso>
-                    </div>
-                    <input value={c.cuit} onChange={set('cuit')} inputMode="numeric" placeholder="CUIT (opcional)" aria-label="CUIT" className={campo} />
-                  </div>
-                )}
-
-                <p className="pt-2 text-[11px] tracking-[.3em] text-crema/50 uppercase">Entrega</p>
-                <Opciones valor={c.entrega} opciones={['Retiro en local', 'Retiro en fábrica', 'Delivery']} onCambio={set('entrega')} etiqueta="Forma de entrega" />
-                {c.entrega === 'Retiro en fábrica' && (
-                  <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(marca.fabrica)}`} target="_blank" rel="noreferrer"
-                    className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-humo/60 p-3.5 text-sm leading-snug text-crema/85">
-                    <MapPin size={18} className="mt-0.5 shrink-0 text-oro" />
-                    <span>{marca.fabrica}<span className="mt-1 block font-bold text-oro">Ver en el mapa</span></span>
-                  </a>
-                )}
-                {c.entrega === 'Delivery' && (
-                  <>
-                    <div data-error={!!errores.direccion}>
-                      <input value={c.direccion} onChange={set('direccion')} placeholder="Dirección (calle y número)" aria-label="Dirección de entrega" autoComplete="street-address" className={campo} />
-                      <Aviso>{errores.direccion}</Aviso>
-                    </div>
-                    <div data-error={!!errores.localidad}>
-                      <input value={c.localidad} onChange={set('localidad')} placeholder="Barrio / localidad" aria-label="Barrio o localidad" autoComplete="address-level2" className={campo} />
-                      <Aviso>{errores.localidad}</Aviso>
-                    </div>
-                  </>
-                )}
-                <select value={c.horario} onChange={set('horario')} aria-label="Horario preferido" className={`${campo} ${c.horario ? '' : 'text-crema/35'}`}>
-                  <option value="">Horario preferido (opcional)</option>
-                  <option value="Mañana (8 a 12 h)">Mañana (8 a 12 h)</option>
-                  <option value="Tarde (14 a 18 h)">Tarde (14 a 18 h)</option>
-                  <option value="Cualquier horario">Cualquier horario</option>
-                </select>
-                <textarea value={c.comentario} onChange={set('comentario')} rows={2} placeholder="Comentarios (opcional)" aria-label="Comentarios" className={`${campo} resize-none`} />
-              </div>
+              <button className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-oro/40 text-sm text-oro" onClick={onCaja}><Plus size={16}/>Sumar productos</button>
+              <button onClick={vaciar} className="flex min-h-11 w-full items-center justify-center gap-2 text-xs text-crema/70"><Trash2 size={14}/>Vaciar pedido</button>
             </>
+          ) : paso === 1 ? (
+            <form id="datos-pedido" noValidate onSubmit={revisar} className="space-y-4">
+              {entrada('nombre', 'Nombre y apellido', { autoComplete: 'name', required: true, maxLength: 80 })}
+              {entrada('telefono', 'WhatsApp', { type: 'tel', autoComplete: 'tel', required: true, placeholder: 'Código de área y número', maxLength: 30 })}
+              {entrada('email', 'Email para el comprobante (opcional)', { type: 'email', autoComplete: 'email', maxLength: 120 })}
+              <p className="pt-2 text-[11px] tracking-[.3em] text-crema/80 uppercase">Tipo de cliente</p>
+              <Opciones valor={c.tipo} opciones={['Consumidor final', 'Comercio']} onCambio={set('tipo')} etiqueta="Tipo de cliente" />
+              {c.tipo === 'Comercio' && (
+                <div className="grid grid-cols-1 gap-2">
+                  {entrada("razonSocial", "Nombre del comercio")}
+                  {entrada("cuit", "CUIT (opcional)", { inputMode: "numeric" })}
+                </div>
+              )}
+
+              <p className="pt-2 text-[11px] tracking-[.3em] text-crema/80 uppercase">Entrega</p>
+              <Opciones valor={c.entrega} opciones={['Retiro en local', 'Retiro en fábrica', 'Delivery']} onCambio={set('entrega')} etiqueta="Forma de entrega" />
+              {c.entrega === 'Retiro en fábrica' && (
+                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(marca.fabrica)}`} target="_blank" rel="noreferrer"
+                  className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-humo/60 p-3.5 text-sm leading-snug text-crema/85">
+                  <MapPin size={18} className="mt-0.5 shrink-0 text-oro" />
+                  <span>{marca.fabrica}<span className="mt-1 block font-bold text-oro">Ver en el mapa</span></span>
+                </a>
+              )}
+              {c.entrega === 'Delivery' && (
+                <>
+                  {entrada("direccion", "Dirección de entrega")}
+                  {entrada("localidad", "Barrio o localidad")}
+                </>
+              )}
+              <details className="rounded-xl border border-white/10 p-3">
+                <summary className="cursor-pointer text-sm">Horario y comentarios (opcional)</summary>
+                <select value={c.horario} onChange={set('horario')} aria-label="Horario preferido" className={campo + ' mt-3'}>
+                  <option value="">Sin preferencia</option>
+                  <option>Mañana (8 a 12 h)</option><option>Tarde (14 a 18 h)</option>
+                </select>
+                <textarea value={c.comentario} onChange={set('comentario')} maxLength={400} rows={2} placeholder="Comentarios" aria-label="Comentarios" className={campo + ' mt-2'} />
+              </details>
+            </form>
+          ) : (
+            <div className="space-y-5 text-sm">
+              {prueba && <p className="rounded-xl bg-oro/10 p-3 text-oro">Tienda de prueba · Usá solo una tarjeta de prueba.</p>}
+              <section className="space-y-1 rounded-2xl border border-white/10 bg-roble/40 p-4 break-words">
+                <button onClick={() => setPaso(1)} className="float-right text-oro underline">Editar datos</button>
+                <p className="font-bold">{c.nombre}</p><p>{c.telefono}</p><p>{c.email}</p>
+                {c.tipo === 'Comercio' && <p>{c.razonSocial} {c.cuit}</p>}
+                <p className="mt-3 font-bold">{c.entrega}</p>
+                <p>{delivery ? [c.direccion, c.localidad].join(', ') : c.entrega === 'Retiro en fábrica' ? marca.fabrica : ''}</p>
+                <p>{c.horario}</p><p>{c.comentario}</p>
+              </section>
+              <button onClick={() => setPaso(0)} className="text-oro underline">Editar productos</button>
+              <ul className="divide-y divide-white/10">{items.map(i => (
+                <li key={i.id} className="flex justify-between gap-2 py-2">
+                  <span>{i.cantidad} × {i.nombre}<small className="block text-crema/70">{i.presentacion}</small></span>
+                  {i.deCaja && precioCaja(i.slug) !== null && <strong>{pesos(precioCaja(i.slug) * i.cantidad)}</strong>}
+                </li>
+              ))}</ul>
+              {delivery && <p>El envío se coordina por WhatsApp. El total incluye solo los productos.</p>}
+              {!motivo && disponible && <p className="text-crema/75">Vas a elegir cómo pagar en Mercado Pago. Al volver, verás el estado de tu pedido.</p>}
+            </div>
           )}
         </div>
-
-        {items.length > 0 && (
-          <div className="max-h-[52dvh] shrink-0 space-y-2 overflow-y-auto border-t border-white/5 p-5">
-            {tieneCaja && (
-              <div className="space-y-1 pb-2" aria-live="polite">
-                <div className="flex items-baseline justify-between gap-3 font-bold">
-                  <span>{hayEmpresarial ? 'Subtotal de productos' : items.every((i) => i.deCaja) ? c.entrega === 'Delivery' ? 'Total de productos' : 'Total a pagar' : 'Subtotal de la caja'}</span>
-                  <span className="text-2xl text-oro tabular-nums">{pesos(importeCaja)}</span>
-                </div>
-              </div>
-            )}
-            {(tieneCaja || hayEmpresarial) && c.entrega === 'Delivery' && <p className="text-xs text-crema/70">Costo de envío a confirmar por WhatsApp.</p>}
-            {hayEmpresarial && <p className="text-xs text-crema/70">Precio final de la caja empresarial a confirmar.</p>}
-            <button type="button" className="w-full py-2 text-sm font-bold text-oro" onClick={onCaja}>Sumar productos a la caja</button>
-            <a href={link} onClick={enviar} target="_blank" rel="noreferrer"
-              className="flex h-14 items-center justify-center gap-2 rounded-full bg-[#25D366] text-sm font-bold tracking-[.12em] text-humo uppercase transition hover:brightness-110">
-              <MessageCircle size={18} /> Enviar pedido por WhatsApp
-            </a>
-            {pagosOnline && !hayEmpresarial && (!tieneCaja || pendiente) && (
-              <p role="status" className="text-xs text-oro">
-                {tieneCaja ? 'Para pagar con Mercado Pago: ' + pendiente
-                  : 'Para pagar con Mercado Pago, agregá productos desde Armá tu caja.'}
-              </p>
-            )}
-            {mostrarMercadoPago && (hayEmpresarial ? (
-              <div className="flex justify-center">
-                <button type="button" disabled
-                  className="inline-flex min-h-11 cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[#73d4ff]/40 px-4 py-2 text-sm font-bold text-[#a7e5ff]/85">
-                  <img src="/img/marca/mercado-pago.svg" alt="" width="26" height="26" />
-                  Pagar con Mercado Pago
-                </button>
-              </div>
+        {!!total && (
+          <footer className="max-h-[48dvh] shrink-0 space-y-3 overflow-y-auto border-t border-white/10 bg-carbon p-5">
+            <div className="flex items-center justify-between gap-2 text-sm" aria-live="polite">
+              <span>{total} {total === 1 ? 'unidad' : 'unidades'} · {soloCaja ? 'Total' : 'Presupuesto'}</span>
+              <strong className="text-xl text-oro">{soloCaja ? pesos(importe) : 'A consultar'}</strong>
+            </div>
+            {paso === 0 ? (
+              <button className={principal} onClick={() => setPaso(1)}>Continuar con mis datos <ArrowRight size={18}/></button>
+            ) : paso === 1 ? (
+              <button className={principal} form="datos-pedido" type="submit">Revisar pedido <ArrowRight size={18}/></button>
             ) : (
-              <div className="flex justify-center">
-                {pagosOnline ? (
-                  <PagarMercadoPago items={items} cliente={c} importe={importeCaja} />
-                ) : (
-                  <MercadoPagoDemo concepto="Caja armada Nuevo Munich" importe={importeCaja}
-                    alcance={c.entrega === 'Delivery' ? 'Solo productos de la caja. Envío a confirmar.' : 'Solo productos de la caja.'} />
-                )}
-              </div>
-            ))}
-            {enviado ? (
-              <button onClick={nuevoPedido} className="flex min-h-11 w-full items-center justify-center gap-2 text-sm font-bold text-oro">
-                Ya lo envié · empezar un pedido nuevo
-              </button>
-            ) : (
-              <button onClick={vaciar} className="flex min-h-11 w-full items-center justify-center gap-2 text-xs text-crema/50 transition hover:text-munich">
-                <Trash2 size={13} /> Vaciar pedido
-              </button>
+              <>
+                {motivo ? <p role="status" className="text-sm text-oro">{motivo} {soloCaja && disponible === false && <button className="underline" onClick={() => { setDisponible(null); setIntento(v => v + 1) }}>Reintentar</button>}</p>
+                  : disponible === null ? <p role="status">Verificando Mercado Pago…</p>
+                  : <PagarMercadoPago items={items} cliente={c} importe={importe} />}
+                {!pagosOnline && soloCaja && <MercadoPagoDemo concepto="Caja armada Nuevo Munich" importe={importe} alcance="Solo productos de la caja." />}
+                <a href={linkWhatsApp(mensajePedido(items, c), marca.whatsappBot)} target="_blank" rel="noreferrer"
+                  className={'flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-bold ' + (motivo ? 'bg-[#25D366] text-humo' : 'text-crema/80 underline')}>
+                  <MessageCircle size={17}/>Enviar pedido por WhatsApp
+                </a>
+              </>
             )}
-          </div>
+          </footer>
         )}
       </motion.aside>
     </motion.div>
