@@ -49,7 +49,7 @@ Está todo **apagado por defecto**. Con las variables vacías, el sitio muestra 
 2. **Precios:** cargar en `tienda_precios` los precios **reales** confirmados por Cristian. Hoy la web usa $1 por unidad como valor provisorio.
 3. **Mercado Pago (prueba):** en la app, ir a *Webhooks* > modo Prueba, poner `https://<sitio>/api/mercado-pago-webhook`, elegir el evento **Order** y copiar la clave secreta en `MP_WEBHOOK_SECRET`.
 4. **Vercel (Preview):** cargar las variables de `.env.example` con las credenciales **de prueba**, `TIENDA_COBROS_HABILITADOS=1` y `VITE_PAGOS_ONLINE=1`.
-5. Probar con las cuentas y tarjetas de prueba de Mercado Pago: aprobado, rechazado y pendiente.
+5. Configurar MP_COLLECTOR_ID con el identificador del vendedor del entorno de prueba y volver a desplegar la rama. Probar con las cuentas y tarjetas de prueba de Mercado Pago: aprobado, rechazado y pendiente.
 6. Recién después, credenciales de producción en Production, con autorización de Cristian.
 
 `npm test` corre las pruebas sin red.
@@ -66,3 +66,9 @@ Está todo **apagado por defecto**. Con las variables vacías, el sitio muestra 
 - **Factura ARCA:** no se emite factura fiscal. El correo es solo un comprobante de pago. Las tablas ya guardan la alícuota por producto y los datos fiscales, para facturar con WSFEv1 en la próxima etapa.
 - **Envío:** no se cobra online; se coordina por WhatsApp, como antes.
 - **Límite de pedidos por IP:** no está implementado. Si aparece abuso, agregar uno en `/api/checkout`.
+
+## Revisión de pagos-vscode
+
+El checkout usa SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, MP_COLLECTOR_ID, SITIO_URL, TIENDA_COBROS_HABILITADOS y VITE_PAGOS_ONLINE. Los dos interruptores requieren el valor 1. La variable VITE se incorpora durante la compilación. Las variables de Preview restringidas a otra rama no se heredan. Configurar el evento Order en Mercado Pago para /api/mercado-pago-webhook. Las integraciones opcionales de catálogo, correo y CRM son independientes.
+
+[Revisar los 39 precios](precios-caja.md). El [borrador SQL](precios-caja.sql) termina en ROLLBACK. No se aplica durante el despliegue.

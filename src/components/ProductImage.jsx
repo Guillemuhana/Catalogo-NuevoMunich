@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { fotosDe, miniatura } from '../lib/data'
+import { fotosDe, miniatura, respaldoFoto } from '../lib/data'
 
 // Foto principal del producto. Si no hay (o falla), un placeholder tipográfico.
 export default function ProductImage({ producto, categoria, className = '', mini = false }) {
@@ -13,7 +13,7 @@ export default function ProductImage({ producto, categoria, className = '', mini
         alt={mini ? '' : producto.nombre}
         loading="lazy"
         decoding="async"
-        onError={() => setError(true)}
+        onError={(e) => { if (!respaldoFoto(e)) setError(true) }}
         className={`h-full w-full bg-white object-cover ${className}`}
       />
     )

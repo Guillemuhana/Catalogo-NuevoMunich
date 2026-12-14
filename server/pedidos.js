@@ -25,7 +25,7 @@ function limpiarCliente(c = {}) {
 
 /**
  * Crea el pedido y la orden de Checkout Pro.
- * deps: { repo, mp, config: { cobrosHabilitados, sitioUrl, webhookUrl, descriptor }, nombres: Map }
+ * deps: { repo, mp, config: { cobrosHabilitados, sitioUrl }, nombres: Map }
  */
 export async function crearCheckout(body, { repo, mp, config, nombres }) {
   if (!config.cobrosHabilitados) throw new ErrorCarrito('Los pagos online todavía no están habilitados.', 503)
@@ -61,13 +61,11 @@ export async function crearCheckout(body, { repo, mp, config, nombres }) {
     items: lineas.map((l) => ({ title: l.nombre, quantity: l.cantidad, unit_price: l.precio_unitario, external_code: l.slug })),
     expiration_time: 'P1D',
     config: {
-      ...(config.descriptor ? { statement_descriptor: config.descriptor } : {}),
       online: {
         success_url: volver('aprobado'),
         pending_url: volver('pendiente'),
         failure_url: volver('rechazado'),
         auto_return: 'approved',
-        ...(config.webhookUrl ? { callback_url: config.webhookUrl } : {}),
       },
     },
   }
@@ -112,7 +110,7 @@ export async function procesarNotificacion({ query = {}, headers = {}, body = {}
 
     let estado = estadoDesdeOrden(orden)
     const problemas = []
-    if (String(orden.user_id ?? '') !== String(config.collectorId)) problemas.push(`cuenta receptora ${orden.user_id}`)
+    if (!config.collectorId || String(orden.user_id ?? '') !== String(config.collectorId)) problemas.push(`cuenta receptora ${orden.user_id}`)
     if (orden.external_reference !== pedido.id) problemas.push('external_reference no coincide')
     if (Number(orden.total_amount) !== Number(pedido.total)) problemas.push(`importe ${orden.total_amount} ≠ ${pedido.total}`)
     if (problemas.length) {

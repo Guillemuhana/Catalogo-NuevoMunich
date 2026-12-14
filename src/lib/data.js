@@ -22,7 +22,22 @@ export async function cargarCatalogo() {
 }
 
 // Todas las fotos de un producto; la primera es la principal.
-export const fotosDe = (p) => (p.imagenes?.length ? p.imagenes : p.imagen_url ? [p.imagen_url] : [])
+const fotosLocales = new Map(seed.productos.map(p => [p.slug, p.imagenes]))
+export function fotosDe(p) {
+  const fotos = p.imagenes?.length ? p.imagenes : p.imagen_url ? [p.imagen_url] : []
+  const locales = fotosLocales.get(p.slug) ?? []
+  if (p.slug === 'salchichas-salchicha-tipo-frankfurt') return [...new Set([...locales, ...fotos])]
+  return fotos.length ? fotos : locales
+}
+
+export function respaldoFoto(event) {
+  const img = event.currentTarget
+  const src = img.getAttribute('src')
+  if (src?.endsWith('-480.webp')) img.src = src.replace('-480.webp', '.webp')
+  else if (src?.endsWith('/nuevo.webp')) img.src = src.replace('/nuevo.webp', '/1.webp')
+  else return false
+  return true
+}
 
 // Versión liviana (480 px) para grillas y miniaturas.
 export const miniatura = (url = '') => (url.startsWith('img/productos/') ? url.replace(/\.webp$/, '-480.webp') : url)
