@@ -64,7 +64,7 @@ export async function crearCheckout(body, { repo, mp, config, nombres }) {
     external_reference: pedido.id,
     description: 'Pedido web Nuevo Munich',
     ...(cliente.email ? { payer: { email: cliente.email } } : {}),
-    items: lineas.map((l) => ({ title: l.nombre, quantity: l.cantidad, unit_price: l.precio_unitario, external_code: l.slug })),
+    items: lineas.map((l) => ({ title: l.nombre, quantity: l.cantidad, unit_price: l.precio_unitario })),
     expiration_time: 'P1D',
     config: {
       online: {
@@ -76,14 +76,33 @@ export async function crearCheckout(body, { repo, mp, config, nombres }) {
     },
   }
 
+  let etapa = 'orden'
   try {
     const r = await mp.crearOrden(orden, pedido.id)
+    etapa = 'enlace'
     if (!r?.checkout_url || !r?.id) throw new Error('Mercado Pago no devolvió checkout_url')
+    etapa = 'registro'
     await repo.actualizarPedido(pedido.id, { mp_order_id: r.id, mp_checkout_url: r.checkout_url, estado_pago: 'pendiente', error: null })
     return { pedido_id: pedido.id, checkout_url: r.checkout_url, total }
   } catch (e) {
-    await repo.actualizarPedido(pedido.id, { estado_pago: 'error', error: txt(`${e.message} ${JSON.stringify(e.detalle ?? '')}`, 900) })
-    throw new ErrorCarrito('No pudimos iniciar el pago. Probá de nuevo en un momento.', 502)
+    // No registrar cuerpos completos, datos personales ni credenciales.
+    const detalle = JSON.stringify(e.detalle ?? {})
+    const campos = ['external_reference', 'external_code', 'quantity', 'unit_price', 'title', 'items',
+      'total_amount', 'expiration_time', 'auto_return', 'success_url', 'failure_url', 'pending_url',
+      'payer', 'email', 'processing_mode', 'access_token', 'idempotency', 'invalid_properties',
+      'unsupported_properties', 'invalid_credentials', 'unauthorized', 'forbidden', 'invalid_users_involved',
+      'test_user', 'collector', 'application', 'not_allowed', 'live_mode', 'scope', 'blocked']
+    const motivo = campos.filter(k => detalle.toLowerCase().includes(k)).join(',')
+    const estado = Number.isInteger(e.status) ? e.status : e.name === 'TimeoutError' ? 'timeout' : 'sin-respuesta'
+    const codigo = [etapa, estado, motivo].filter(Boolean).join('-')
+    await repo.actualizarPedido(pedido.id, { estado_pago: 'error', error: codigo })
+    const mensaje = [401, 403].includes(e.status)
+      ? 'Mercado Pago no autorizó la conexión de la tienda. No hace falta volver a completar tus datos.'
+      : etapa === 'registro' ? 'No pudimos guardar el enlace de pago. Conservá este pedido.'
+        : 'No pudimos iniciar el pago. Tu pedido sigue guardado.'
+    const error = new ErrorCarrito(mensaje, 502)
+    error.diagnostico = codigo
+    throw error
   }
 }
 

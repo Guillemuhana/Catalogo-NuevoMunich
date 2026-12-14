@@ -248,3 +248,13 @@ test('webhook: sin identificador del vendedor no se aprueba una orden sin cuenta
   assert.equal(e.repo.pedidos.get(pedido_id).estado_pago, 'revision')
   assert.equal(e.avisos.length, 0)
 })
+
+test('checkout: distingue errores de autorización sin guardar el contenido de Mercado Pago', async () => {
+  const e = entorno()
+  e.mp.crearOrden = async () => {
+    throw Object.assign(new Error('privado'), { status: 401, detalle: { message: 'invalid_credentials', email: cliente.email } })
+  }
+  await assert.rejects(pedidoPagable(e), /no autorizó/)
+  const pedido = [...e.repo.pedidos.values()][0]
+  assert.equal(pedido.error, 'orden-401-email,invalid_credentials')
+})
