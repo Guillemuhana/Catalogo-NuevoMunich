@@ -54,7 +54,7 @@ create table if not exists public.tienda_mp_eventos (
 );
 create index if not exists tienda_mp_eventos_order on public.tienda_mp_eventos(order_id);
 
-create or replace function public.tienda_touch() returns trigger language plpgsql as $$
+create or replace function public.tienda_touch() returns trigger language plpgsql set search_path = '' as $$
 begin new.actualizado_at := now(); return new; end $$;
 
 drop trigger if exists tienda_pedidos_touch on public.tienda_pedidos;
