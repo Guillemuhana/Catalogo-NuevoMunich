@@ -6,6 +6,8 @@ import { pesos, precioCaja, subtotalCaja } from '../lib/preciosCaja'
 import { marca } from '../data/seed'
 import { miniatura } from '../lib/data'
 import MercadoPagoDemo from './MercadoPagoDemo'
+import PagarMercadoPago from './PagarMercadoPago'
+import { pagosOnline } from '../lib/checkout'
 
 const CLAVE = 'nm-cliente-v2'
 const VACIO = { nombre: '', email: '', telefono: '', tipo: 'Consumidor final', razonSocial: '', cuit: '', entrega: 'Retiro en local', direccion: '', localidad: '', horario: '', comentario: '' }
@@ -220,8 +222,12 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
               </div>
             ) : (
               <div className="flex justify-center">
-                <MercadoPagoDemo concepto="Caja armada Nuevo Munich" importe={importeCaja}
-                  alcance={c.entrega === 'Delivery' ? 'Solo productos de la caja. Envío a confirmar.' : 'Solo productos de la caja.'} />
+                {pagosOnline ? (
+                  <PagarMercadoPago items={items} cliente={c} importe={importeCaja} />
+                ) : (
+                  <MercadoPagoDemo concepto="Caja armada Nuevo Munich" importe={importeCaja}
+                    alcance={c.entrega === 'Delivery' ? 'Solo productos de la caja. Envío a confirmar.' : 'Solo productos de la caja.'} />
+                )}
               </div>
             ))}
             {enviado ? (

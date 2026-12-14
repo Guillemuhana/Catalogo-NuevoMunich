@@ -21,6 +21,7 @@ import NuevoEnvase from './components/NuevoEnvase'
 import Instagram, { PestanaInstagram } from './components/Instagram'
 import CatalogoPdf from './components/CatalogoPdf'
 import PopupNovedad from './components/PopupNovedad'
+import EstadoPedido from './components/EstadoPedido'
 import { BotonBot, Manifiesto, Progreso } from './components/Efectos'
 import { cargarCatalogo, fotosDe, miniatura } from './lib/data'
 import { iniciarScroll, pausarScroll } from './lib/scroll'
@@ -51,6 +52,7 @@ export default function App() {
   const cerrarCaja = useCallback(() => setVerCaja(false), [])
   const cerrarPopup = useCallback(() => setVerPopup(false), [])
   const pedido = usePedido()
+  const { vaciar: vaciarPedido } = pedido
 
   useEffect(() => iniciarScroll(), [])
   useEffect(() => {
@@ -198,6 +200,7 @@ export default function App() {
           onPedirEmpresarial={pedirCajaEmpresarial} onCerrar={cerrarCaja} />}
       </AnimatePresence>
       <AnimatePresence>{verPedido && <PedidoDrawer key="pedido" pedido={pedido} onCerrar={() => setVerPedido(false)} />}</AnimatePresence>
+      <EstadoPedido onPagado={vaciarPedido} />
       <AnimatePresence>
         {verBuscar && <SearchOverlay key="buscar" productos={productos} catMap={catMap} onCerrar={() => setVerBuscar(false)} onAbrir={setAbierto} />}
       </AnimatePresence>
