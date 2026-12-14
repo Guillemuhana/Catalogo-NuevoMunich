@@ -15,7 +15,7 @@ const pub = join(raiz, 'public')
 const temp = join(tmpdir(), 'nm-catalogo-pdf')
 mkdirSync(temp, { recursive: true })
 
-const SITIO = process.env.CATALOGO_URL || 'https://catalogo-nuevo-munich.vercel.app'
+const SITIO = process.env.CATALOGO_URL || 'https://www.tienda-nuevomunich.com'
 const CHROME = [
   process.env.CHROME_PATH,
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -51,7 +51,7 @@ async function tapaImg(ruta) {
 }
 
 const fuente = (familia, paquete, peso) => {
-  const f = pathToFileURL(join(raiz, `node_modules/@fontsource/${paquete}/files/${paquete}-latin-${peso}-normal.woff2`)).href
+  const f = import.meta.resolve(`@fontsource/${paquete}/files/${paquete}-latin-${peso}-normal.woff2`)
   return `@font-face{font-family:'${familia}';font-weight:${peso};src:url('${f}') format('woff2')}`
 }
 

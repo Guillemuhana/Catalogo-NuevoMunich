@@ -2,7 +2,7 @@
 
 Catálogo online de Nuevo Munich, fiambres artesanales de Córdoba desde 1972. Muestra 38 productos en 7 categorías y arma pedidos que se envían por WhatsApp. No muestra precios ni cobra online.
 
-- **Producción:** <https://catalogo-nuevo-munich.vercel.app>
+- **Producción:** <https://www.tienda-nuevomunich.com>
 - **Repositorio:** <https://github.com/Guillemuhana/Catalogo-NuevoMunich>
 - **Stack:** React 19, Vite 8, Tailwind CSS 4, Motion, Lenis. Supabase es opcional.
 

@@ -2,7 +2,9 @@ import { pagosOnline } from './checkout'
 
 import { preciosCatalogo } from '../data/preciosCatalogo'
 
-const preciosCaja = pagosOnline ? new Map() : preciosCatalogo
+// En producción mantenemos las consultas por WhatsApp si falla la lista online.
+const preciosCaja = pagosOnline && import.meta.env.VITE_DEPLOY_ENV !== 'production'
+  ? new Map() : new Map(preciosCatalogo)
 
 export const precioCaja = (slug) => preciosCaja.get(slug) ?? null
 

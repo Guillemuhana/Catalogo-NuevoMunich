@@ -7,7 +7,7 @@ import { marca } from '../src/data/seed.js'
 const env = loadEnv('production', process.cwd())
 const entorno = process.env.VERCEL_ENV
 const publico = env.VITE_CATALOGO_PUBLICO === 'true' && (!entorno || entorno === 'production')
-const sitio = new URL(env.VITE_SEO_ORIGIN || 'https://catalogo-nuevo-munich.vercel.app')
+const sitio = new URL(env.VITE_SEO_ORIGIN || 'https://www.tienda-nuevomunich.com')
 if (sitio.protocol !== 'https:' || sitio.pathname !== '/' || sitio.search || sitio.hash || sitio.username || sitio.password) {
   throw new Error('VITE_SEO_ORIGIN debe ser un origen HTTPS sin ruta, parámetros ni credenciales.')
 }

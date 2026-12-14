@@ -72,3 +72,7 @@ Está todo **apagado por defecto**. Con las variables vacías, la tienda recibe 
 El checkout usa SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, MP_COLLECTOR_ID, SITIO_URL, TIENDA_COBROS_HABILITADOS y VITE_PAGOS_ONLINE. Los dos interruptores requieren el valor 1. La variable VITE se incorpora durante la compilación. Las variables de Preview restringidas a otra rama no se heredan. Configurar el evento Order en Mercado Pago para /api/mercado-pago-webhook. Las integraciones opcionales de catálogo, correo y CRM son independientes.
 
 [Revisar los 39 precios](precios-caja.md). El [borrador SQL](precios-caja.sql) termina en ROLLBACK. No se aplica durante el despliegue.
+
+## Dominio de producción
+
+Usar `https://www.tienda-nuevomunich.com` como SITIO_URL sin barra final. En Mercado Pago, registrar el evento Order en `https://www.tienda-nuevomunich.com/api/mercado-pago-webhook` y guardar la firma de producción en MP_WEBHOOK_SECRET. Preview conserva su propia URL y firma.
