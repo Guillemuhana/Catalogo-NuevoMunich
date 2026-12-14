@@ -54,6 +54,12 @@ Está todo **apagado por defecto**. Con las variables vacías, el sitio muestra 
 
 `npm test` corre las pruebas sin red.
 
+## Estado de la prueba (14/12)
+
+- `tienda_precios` tiene **precios de prueba de $1.500 para los 39 productos**. Antes de cobrar de verdad, reemplazarlos por la lista real (`update ... set precio = ...` o borrar y cargar).
+- Las variables están cargadas solo para la rama `pagos-mercadopago` (Preview). Producción no cambió.
+- `GET /api/precios` devuelve los precios activos para que la web muestre los mismos importes que se cobran.
+
 ## Pendiente
 
 - **Reembolsos desde un panel:** el cliente ya tiene `reembolsar()`, pero falta la pantalla privada para usarlo (fase 7).

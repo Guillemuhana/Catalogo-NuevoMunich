@@ -22,6 +22,8 @@ import Instagram, { PestanaInstagram } from './components/Instagram'
 import CatalogoPdf from './components/CatalogoPdf'
 import PopupNovedad from './components/PopupNovedad'
 import EstadoPedido from './components/EstadoPedido'
+import { pagosOnline } from './lib/checkout'
+import { cargarPreciosCaja } from './lib/preciosCaja'
 import { BotonBot, Manifiesto, Progreso } from './components/Efectos'
 import { cargarCatalogo, fotosDe, miniatura } from './lib/data'
 import { iniciarScroll, pausarScroll } from './lib/scroll'
@@ -55,6 +57,11 @@ export default function App() {
   const { vaciar: vaciarPedido } = pedido
 
   useEffect(() => iniciarScroll(), [])
+  // Con pagos online, los importes de la caja salen de la lista de precios del servidor
+  const [, setPreciosListos] = useState(0)
+  useEffect(() => {
+    if (pagosOnline) cargarPreciosCaja().then(setPreciosListos).catch(() => {})
+  }, [])
   useEffect(() => {
     const t0 = Date.now()
     cargarCatalogo().then((d) => {

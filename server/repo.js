@@ -7,6 +7,9 @@ export function crearRepoSupabase({ url, serviceRoleKey }) {
   const ok = ({ data, error }) => { if (error) throw error; return data }
 
   return {
+    preciosActivos: async () =>
+      ok(await db.from('tienda_precios').select('slug, precio').eq('activo', true)),
+
     preciosPorSlugs: async (slugs) =>
       ok(await db.from('tienda_precios').select('slug, precio, alicuota_iva, activo').in('slug', slugs)),
 
