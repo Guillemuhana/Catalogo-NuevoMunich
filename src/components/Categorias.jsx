@@ -15,7 +15,7 @@ export default function Categorias({ categorias }) {
   return (
     <section id="categorias" className="mx-auto max-w-7xl px-5 pt-16 md:px-8 md:pt-24">
       <p className="mb-4 flex items-center gap-3 text-[11px] tracking-[.4em] text-oro uppercase"><span className="h-px w-10 bg-oro" />Nuestros productos</p>
-      <h2 className="mb-8 font-display text-4xl leading-none text-crema md:mb-12 md:text-6xl">Elegí por dónde empezar</h2>
+      <h1 className="mb-8 font-display text-4xl leading-none text-crema md:mb-12 md:text-6xl">Catálogo de fiambres y embutidos</h1>
 
       <div className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
         {categorias.map((c, i) => {

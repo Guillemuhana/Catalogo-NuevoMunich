@@ -1,11 +1,13 @@
+import { presentacionesCaja } from '../data/presentacionesCaja'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { BadgeCheck, ChefHat, ChevronLeft, ChevronRight, Minus, Plus, Users, X, MessageCircle, ShoppingBag } from 'lucide-react'
+import { BadgeCheck, ChefHat, ChevronLeft, ChevronRight, Users, X } from 'lucide-react'
 import { Beneficios, SinGluten, Trazo } from './Estilo'
 import ProductImage from './ProductImage'
 import FichaNutricional from './FichaNutricional'
-import { linkWhatsApp } from '../lib/usePedido'
-import { fotosDe, miniatura } from '../lib/data'
+import { fotosDe, miniatura, respaldoFoto } from '../lib/data'
+import { pesos, precioCaja } from '../lib/preciosCaja'
+import { mostrarPresentacion } from '../lib/presentaciones'
 
 const ease = [.22, 1, .36, 1]
 
@@ -33,7 +35,7 @@ function Galeria({ producto, categoria }) {
       {/* El fondo oscuro solo se ve en fotos apaisadas: nunca se recorta el producto */}
       <div className="relative aspect-square overflow-hidden bg-humo">
         <AnimatePresence initial={false}>
-          <motion.img key={fotos[i]} src={fotos[i]} alt={`${producto.nombre}, foto ${i + 1} de ${fotos.length}`} decoding="async"
+          <motion.img key={fotos[i]} src={fotos[i]} onError={respaldoFoto} alt={`${producto.nombre}, foto ${i + 1} de ${fotos.length}`} decoding="async"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }}
             className="absolute inset-0 h-full w-full object-contain" />
         </AnimatePresence>
@@ -53,7 +55,7 @@ function Galeria({ producto, categoria }) {
           {fotos.map((f, n) => (
             <button key={f} onClick={() => setI(n)} aria-label={`Ver foto ${n + 1}`} aria-current={n === i}
               className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition ${n === i ? 'border-oro' : 'border-transparent opacity-80 hover:opacity-100'}`}>
-              <img src={miniatura(f)} alt="" loading="lazy" className="h-full w-full object-cover" />
+              <img src={miniatura(f)} onError={respaldoFoto} alt="" loading="lazy" className="h-full w-full object-cover" />
             </button>
           ))}
         </div>
@@ -71,13 +73,9 @@ function Dato({ titulo, children }) {
   )
 }
 
-// Va con key={slug}: al pasar a un producto relacionado, presentación y cantidad arrancan de cero.
-function Detalle({ producto, categoria, relacionados, onCerrar, onAgregar, onAbrir }) {
-  const pres = producto.presentaciones || []
-  const [sel, setSel] = useState(pres[0])
-  const [cant, setCant] = useState(1)
-
-  const consulta = `¡Hola Nuevo Munich! Quería consultar por ${producto.nombre}${sel ? ` (${sel})` : ''}. ¿Precio y disponibilidad?`
+function Detalle({ producto, categoria, relacionados, onAbrir, onAgregar }) {
+  const presentacionCaja = presentacionesCaja.get(producto.slug)
+  const pres = presentacionCaja ? [presentacionCaja] : producto.presentaciones || []
   const texto = producto.descripcion || (!producto.ingredientes && categoria?.bajada)
 
   return (
@@ -97,34 +95,26 @@ function Detalle({ producto, categoria, relacionados, onCerrar, onAgregar, onAbr
           {pres.length > 0 && (
             <div className="mt-6">
               <p className="mb-3 text-[11px] tracking-[.3em] text-crema/45 uppercase">Presentación</p>
-              <div className="flex flex-wrap gap-2">
-                {pres.map((x) => (
-                  <button key={x} onClick={() => setSel(x)} aria-pressed={sel === x}
-                    className={`rounded-full border px-4 py-2 text-sm transition ${sel === x ? 'border-oro bg-oro text-humo' : 'border-white/15 text-crema/75 hover:border-crema/40'}`}>
-                    {x}
-                  </button>
-                ))}
-              </div>
+              <ul className="flex flex-wrap gap-2">
+                {pres.map((presentacion) => {
+                  const precio = presentacionCaja ? precioCaja(producto.slug) : null
+                  const etiqueta = mostrarPresentacion(presentacion)
+                  return (
+                    <li key={presentacion} className="rounded-full border border-white/15 px-4 py-2 text-sm text-crema/75">
+                      {etiqueta}
+                      {precio === null
+                        ? <span className="ml-2 text-crema/60">Consultar precio</span>
+                        : <button type="button" onClick={() => onAgregar(presentacion)}
+                            className="ml-2 rounded-full bg-oro px-3 py-1.5 font-bold text-humo hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-oro"
+                            aria-label={`Sumar a mi caja ${producto.nombre}, ${etiqueta}, ${pesos(precio)}`}>
+                            Sumar a mi caja · {pesos(precio)}
+                          </button>}
+                    </li>
+                  )
+                })}
+              </ul>
             </div>
           )}
-
-          <div className="mt-8">
-            <div className="flex items-center gap-3">
-              <div className="flex h-14 shrink-0 items-center rounded-full border border-white/15">
-                <button onClick={() => setCant((c) => Math.max(1, c - 1))} className="flex h-14 w-11 items-center justify-center text-crema/70 hover:text-crema" aria-label="Menos"><Minus size={16} /></button>
-                <span className="w-7 text-center font-display text-2xl">{cant}</span>
-                <button onClick={() => setCant((c) => c + 1)} className="flex h-14 w-11 items-center justify-center text-crema/70 hover:text-crema" aria-label="Más"><Plus size={16} /></button>
-              </div>
-              <button onClick={() => { onAgregar(producto, sel, cant); onCerrar() }}
-                className="flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-munich px-3 text-xs font-bold tracking-[.12em] text-crema uppercase shadow-xl shadow-munich/25 transition hover:bg-munich-deep md:text-sm">
-                <ShoppingBag size={17} className="shrink-0" /> Agregar al pedido
-              </button>
-            </div>
-            <a href={linkWhatsApp(consulta)} target="_blank" rel="noreferrer"
-              className="mt-3 flex h-12 items-center justify-center gap-2 rounded-full border border-white/10 text-sm text-crema/75 transition hover:border-[#25D366] hover:text-[#25D366]">
-              <MessageCircle size={16} /> Consultar por WhatsApp
-            </a>
-          </div>
 
           <FichaNutricional producto={producto} />
 
@@ -149,7 +139,7 @@ function Detalle({ producto, categoria, relacionados, onCerrar, onAgregar, onAbr
   )
 }
 
-export default function ProductModal({ producto, categoria, relacionados, onCerrar, onAgregar, onAbrir }) {
+export default function ProductModal({ producto, categoria, relacionados, onCerrar, onAbrir, onAgregar }) {
   const caja = useRef(null)
 
   useEffect(() => { caja.current?.scrollTo({ top: 0 }) }, [producto.slug])
@@ -180,8 +170,7 @@ export default function ProductModal({ producto, categoria, relacionados, onCerr
           <div className="md:sticky md:top-0 md:self-start">
             <Galeria key={producto.slug} producto={producto} categoria={categoria} />
           </div>
-          <Detalle key={`d-${producto.slug}`} producto={producto} categoria={categoria} relacionados={relacionados}
-            onCerrar={onCerrar} onAgregar={onAgregar} onAbrir={onAbrir} />
+          <Detalle key={`d-${producto.slug}`} producto={producto} categoria={categoria} relacionados={relacionados} onAbrir={onAbrir} onAgregar={onAgregar} />
         </div>
       </motion.div>
     </motion.div>

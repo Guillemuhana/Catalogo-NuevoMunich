@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/build.mjs",
     "lint": "oxlint",
     "catalogo": "node scripts/catalogo-pdf.mjs",
     "recortes": "node scripts/recortes-caja.mjs",

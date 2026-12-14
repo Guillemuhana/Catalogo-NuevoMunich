@@ -1,16 +1,16 @@
 import { useEffect, useRef } from 'react'
 
 // Humo que sube de los panchos de la foto principal (solo de los panchos, no del envase).
-// Hay dos fotos: la de celular (original 4:3) y la de pantalla ancha (16:9 con fondo extendido).
+// La foto de celular tiene una extensión superior de 256 px para el encabezado.
 // focos: dónde está cada pancho (fracción del ancho y del alto) y su dispersión.
 // escala: tamaño del humo relativo al ancho de la foto (en la ancha los panchos ocupan menos).
 const FOTOS = {
   movil: {
-    ancho: 1280, alto: 960, escala: 1,
+    ancho: 1280, alto: 1216, escala: 1,
     focos: [
-      { x: .12, y: .26, dx: .04, dy: .05 },
-      { x: .26, y: .33, dx: .04, dy: .05 },
-      { x: .40, y: .34, dx: .04, dy: .05 },
+      { x: .12, y: (256 + 960 * .26) / 1216, dx: .04, dy: .04 },
+      { x: .26, y: (256 + 960 * .33) / 1216, dx: .04, dy: .04 },
+      { x: .40, y: (256 + 960 * .34) / 1216, dx: .04, dy: .04 },
     ],
   },
   ancha: {
@@ -99,7 +99,12 @@ export default function Humo() {
 
     medir()
     // Arranca ya formado, sin esperar a que suba el primero
-    let humo = Array.from({ length: maximo }, () => { const p = nueva(); p.edad = azar(0, p.vida); return p })
+    const inicial = () => {
+      const p = nueva()
+      p.edad = azar(0, p.vida)
+      return p
+    }
+    const humo = Array.from({ length: maximo }, inicial)
     const anim = { raf: 0 }
     let previo = 0
     const vista = { dentro: true }
@@ -113,7 +118,7 @@ export default function Humo() {
       previo = ahora
       ctx.clearRect(0, 0, caja.w, caja.h)
       ctx.globalCompositeOperation = 'screen'
-      humo = humo.map((p) => (p.edad + dt >= p.vida ? nueva() : p))
+      for (const [i, p] of humo.entries()) if (p.edad + dt >= p.vida) humo[i] = nueva()
       for (const p of humo) {
         p.edad += dt
         const t = p.edad / p.vida
@@ -134,7 +139,10 @@ export default function Humo() {
     anim.raf = requestAnimationFrame(cuadro)
 
     // Al cambiar de foto (girar el celular, achicar la ventana) se recalcula y se rearma el humo
-    const alCargar = () => { medir(); humo = humo.map(() => { const p = nueva(); p.edad = azar(0, p.vida); return p }) }
+    const alCargar = () => {
+      medir()
+      for (let i = 0; i < humo.length; i++) humo[i] = inicial()
+    }
     vecino.addEventListener('load', alCargar)
     const ro = new ResizeObserver(medir)
     ro.observe(lienzo.parentElement)

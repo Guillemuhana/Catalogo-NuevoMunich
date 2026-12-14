@@ -29,9 +29,9 @@ export default function FoodTruck() {
         <div className="relative grid items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
           <div>
             <p className="mb-5 text-[11px] tracking-[.4em] text-oro uppercase">Food Truck · Para tu evento</p>
-            <h2 className="font-display text-5xl leading-[.92] text-crema md:text-6xl">
+            <h1 className="font-display text-5xl leading-[.92] text-crema md:text-6xl">
               Vos ponés el evento.<br /><span className="text-oro italic">Nosotros llevamos el sabor.</span>
-            </h2>
+            </h1>
             <p className="mt-6 max-w-lg font-light text-crema/85">
               Una experiencia gastronómica con identidad propia, productos Nuevo Munich y atención cuidada para eventos sociales, empresariales y celebraciones.
             </p>

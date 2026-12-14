@@ -1,27 +1,19 @@
 import { presentacionesCaja } from '../data/presentacionesCaja'
 import { AnimatePresence, motion, useAnimate, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Award, BadgeCheck, Link2, Minus, PackageCheck, Plus, Star, ThumbsUp, Trash2 } from 'lucide-react'
+import { ArrowLeft, Award, BadgeCheck, ChevronLeft, ChevronRight, Link2, Minus, PackageCheck, Plus, Star, ThumbsUp, Trash2 } from 'lucide-react'
 import { fotosDe, miniatura, respaldoFoto } from '../lib/data'
-import { pesos, precioCaja } from '../lib/preciosCaja'
+import { pesos, precioCaja, subtotalCaja } from '../lib/preciosCaja'
+import { mostrarPresentacion } from '../lib/presentaciones'
 import { marca } from '../data/seed'
 import recortes from '../data/recortes.json'
 import { Beneficios } from './Estilo'
-import CajaRegalo, { embutidosCajaMadera, opcionesCajaEmpresarial, salameCajaMadera } from './CajaRegalo'
+import CajaRegalo from './CajaRegalo'
+import { compartimentosPremium, embutidosCajaMadera, opcionesCajaEmpresarial, salameCajaMadera } from '../data/cajas'
 
 const CLAVE = 'nm-caja-v1'
 const conRecorte = new Set(recortes)
 const foto = (p) => (conRecorte.has(p.slug) ? `img/caja/${p.slug}.webp` : miniatura(fotosDe(p)[0]))
-
-const compartimentosPremium = [
-  { left: '44.6%', top: '49.5%', width: '10.8%', height: '47%', rotate: '90deg', zIndex: 1 },
-  { left: '29.5%', top: '41%', width: '13%', height: '28%' },
-  { left: '42.5%', top: '40%', width: '14%', height: '13.5%' },
-  { left: '42.5%', top: '55%', width: '14%', height: '14%' },
-  { left: '58.5%', top: '42%', width: '10.5%', height: '27%' },
-  { left: '70.5%', top: '42%', width: '12.5%', height: '27%' },
-  { left: '16.5%', top: '40%', width: '13.5%', height: '29%' },
-]
 
 // Lugares dentro de la caja: primero la fila del fondo, después las de adelante.
 // y = dónde apoya la base del producto (en % del alto del escenario).
@@ -320,7 +312,14 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
   const [embutidoMadera, setEmbutidoMadera] = useState(embutidosCajaMadera[0].slug)
   const modeloCaja = empresarial ? opcionesCajaEmpresarial[modeloEmpresarial].nombre : undefined
   const escenario = useRef(null)
+  const carruselCategorias = useRef(null)
   const desde = useRef({})
+
+  const moverCategorias = (direccion) => {
+    const carrusel = carruselCategorias.current
+    const [primera, segunda] = carrusel.children
+    if (segunda) carrusel.scrollBy({ left: direccion * (segunda.offsetLeft - primera.offsetLeft) })
+  }
 
   // El bloqueo del scroll de fondo lo maneja App (hayOverlay)
   useEffect(() => {
@@ -339,7 +338,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
   const surtidoStandard = opcionesCajaEmpresarial[0].surtido
   const lista = caja.filter((c) => porSlug[c.slug])
   const total = lista.reduce((a, c) => a + c.n, 0)
-  const importe = lista.reduce((a, c) => a + c.n * precioCaja(c.slug), 0)
+  const importe = subtotalCaja(lista.map((c) => ({ slug: c.slug, deCaja: true, cantidad: c.n })))
   const unidades = lista.flatMap((c) => Array.from({ length: c.n }, (_, k) => ({ key: `${c.slug}#${k}`, src: foto(porSlug[c.slug]) })))
   const visibles = filtro === 'todos' ? productos : productos.filter((p) => p.categoria === filtro)
   const cuantos = (slug) => lista.find((c) => c.slug === slug)?.n || 0
@@ -424,7 +423,7 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
       </Mesa>
 
       {/* Productos para elegir */}
-      <div data-lenis-prevent className={`@container relative min-w-0 bg-[radial-gradient(ellipse_100%_16rem_at_top,#1d3429,transparent)] px-4 pt-6 pb-28 sm:px-6 partido:h-svh partido:overflow-y-auto partido:overscroll-contain lg:pt-10 partido:pb-12 bajo:pt-3 ${empresarial ? 'lg:px-6' : 'lg:px-10'}`}>
+      <div data-lenis-prevent className={`@container relative min-w-0 bg-[radial-gradient(ellipse_100%_16rem_at_top,#1d3429,transparent)] px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 partido:h-svh partido:overflow-y-auto partido:overscroll-contain lg:pt-10 partido:pb-12 bajo:pt-3 ${empresarial ? 'lg:px-6' : 'lg:px-10'}`}>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .45 }}
           className="relative isolate grid grid-cols-[minmax(0,1fr)_clamp(3.5rem,21cqi,7rem)] items-start gap-2.5 py-1 @min-[40rem]:grid-cols-[minmax(0,1fr)_clamp(7rem,20cqi,11rem)] @min-[40rem]:items-center @min-[40rem]:gap-4">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_28%_55%,#c8102e25,transparent_68%)]" />
@@ -460,15 +459,30 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
           <>
 
         {/* Filtros fijos arriba mientras se recorre la lista */}
-        <div className="sticky top-[max(46svh,300px)] z-10 -mx-4 mt-4 bajo:mt-2 bg-humo/90 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 partido:top-0 lg:-mx-10 lg:px-10 bajo:py-2">
-          {/* Siempre en un renglón; si no entran, se deslizan de costado (con un fundido en el borde) */}
-          <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
-            {[{ slug: 'todos', nombre: 'Todos' }, ...categorias].map((c) => (
-              <button key={c.slug} onClick={() => { setFiltro(c.slug); requestAnimationFrame(() => document.activeElement?.scrollIntoView?.({ behavior: 'smooth', inline: 'nearest', block: 'nearest' })) }} aria-pressed={filtro === c.slug}
-                className={`min-h-9 shrink-0 rounded-full border px-3.5 text-[13px] whitespace-nowrap transition ${filtro === c.slug ? 'border-celeste bg-celeste font-bold text-humo' : 'border-white/15 text-crema/75 hover:border-crema/40'}`}>
-                {c.nombre}
-              </button>
-            ))}
+        <div className="sticky top-[max(46svh,300px)] z-10 -mx-4 mt-4 bg-humo/90 px-4 py-1.5 backdrop-blur-md sm:-mx-6 sm:px-6 partido:top-0 lg:-mx-10 lg:px-10 bajo:mt-2">
+          <div role="group" aria-label="Filtrar productos por categoría" className="flex items-center gap-1.5">
+            <button type="button" aria-label="Categorías anteriores" onClick={() => moverCategorias(-1)}
+              className="grid size-9 shrink-0 place-items-center rounded-full border border-crema/25 bg-carbon text-crema hover:border-oro hover:text-oro focus-visible:outline-2 focus-visible:outline-oro">
+              <ChevronLeft size={20} aria-hidden="true" />
+            </button>
+            <div ref={carruselCategorias} className="no-scrollbar relative flex min-w-0 flex-1 snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain p-1.5 scroll-px-1.5 motion-safe:scroll-smooth">
+              {categorias.map((c) => {
+                const seleccionada = filtro === c.slug
+                const imagen = c.imagen_url
+                const fondo = c.slug === 'linea-ogianco' ? 'bg-roble' : 'bg-white'
+                return (
+                  <button key={c.slug} type="button" aria-label={c.nombre} aria-pressed={seleccionada}
+                    onClick={() => setFiltro(seleccionada ? 'todos' : c.slug)}
+                    className={`flex aspect-[3/2] min-w-0 shrink-0 basis-[calc((100%-0.5rem)/2)] snap-start items-center justify-center overflow-hidden rounded-xl border text-center text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crema @min-[27rem]:basis-[calc((100%-1rem)/3)] @min-[40rem]:basis-[calc((100%-1.5rem)/4)] ${imagen ? fondo : 'bg-carbon px-2 text-crema'} ${seleccionada ? 'border-celeste ring-2 ring-celeste' : 'border-white/20 hover:border-crema/60'}`}>
+                    {imagen ? <img src={imagen} alt="" decoding="async" className={`h-full w-full object-contain ${c.slug === 'linea-ogianco' ? 'p-1' : ''}`} /> : c.nombre}
+                  </button>
+                )
+              })}
+            </div>
+            <button type="button" aria-label="Categorías siguientes" onClick={() => moverCategorias(1)}
+              className="grid size-9 shrink-0 place-items-center rounded-full border border-crema/25 bg-carbon text-crema hover:border-oro hover:text-oro focus-visible:outline-2 focus-visible:outline-oro">
+              <ChevronRight size={20} aria-hidden="true" />
+            </button>
           </div>
         </div>
 
@@ -512,8 +526,8 @@ export default function ArmaTuCaja({ categorias, productos, onPedir, onPedirEmpr
                     </motion.div>
                   </div>
                   <p className="mt-2.5 line-clamp-2 min-h-[2.5em] text-[13px] leading-tight font-bold text-crema">{p.nombre}</p>
-                  <p className="mt-0.5 truncate text-[11px] text-crema/50">{presentacionesCaja.get(p.slug)}</p>
-                  <p className="mt-1 text-sm font-bold text-oro">{pesos(precioCaja(p.slug))} <span className="text-xs font-normal text-crema/75">por unidad</span></p>
+                  <p className="mt-0.5 text-[11px] text-crema/50">{mostrarPresentacion(presentacionesCaja.get(p.slug))}</p>
+                  <p className="mt-1 text-sm font-bold text-oro">{precioCaja(p.slug) === null ? 'Precio a consultar' : pesos(precioCaja(p.slug))}</p>
                 </motion.li>
               )
             })}
@@ -626,20 +640,22 @@ function Mesa({ children, total, importe, empresarial, cerrando, onCerrar, onPed
 
         {/* La caja, lo más grande posible según el lugar disponible */}
         <div className={`relative flex min-h-0 flex-1 items-center justify-center px-2 lg:px-8 lg:landscape:px-0 partido:pb-[4.5rem] lg:pb-24 ${empresarial ? 'lg:partido:px-4 lg:partido:pb-0' : ''}`} style={{ containerType: 'size' }}>
-          <div className={`w-[min(100cqw,108cqh)] -translate-y-7 partido:w-[min(100cqw,100cqh)] partido:translate-y-0 lg:landscape:w-[min(100cqw,114cqh)] ${empresarial ? 'max-md:portrait:w-[min(100cqw,155cqh)] max-md:portrait:translate-y-0 lg:partido:w-[min(100cqw,55rem,calc((100cqh_-_3rem)*1.5))]' : ''}`}>
+          <div className={`w-[min(100cqw,108cqh)] partido:w-[min(100cqw,100cqh)] partido:translate-y-0 ${empresarial || !total ? '-translate-y-7' : ''} ${empresarial ? 'max-md:portrait:w-[min(100cqw,155cqh)] max-md:portrait:translate-y-0 lg:landscape:w-[min(100cqw,114cqh)] lg:partido:w-[min(100cqw,55rem,calc((100cqh_-_3rem)*1.5))]' : 'lg:landscape:w-[min(100cqw,124cqh)]'}`}>
             {children}
           </div>
         </div>
 
-        {/* Pedir: abajo de la mesa en compu; en celular va fija abajo de la pantalla */}
-        {!empresarial && <div className="fixed bottom-[max(.75rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex w-[min(20rem,calc(100%-2rem))] -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-black/60 p-1.5 shadow-[0_10px_30px_rgba(0,0,0,.6)] backdrop-blur-md partido:absolute partido:bottom-3 partido:w-[min(22rem,calc(100%-2rem))] lg:bottom-6 partido:bg-black/45 partido:p-2">
+        {/* En celular, el botón ocupa espacio dentro de la mesa. */}
+        {!empresarial && <div className={`${total ? 'flex' : 'hidden partido:flex'} relative z-10 mx-auto mb-2 w-[min(20rem,calc(100%-2rem))] shrink-0 items-center gap-2 rounded-full border border-white/10 bg-black/60 p-1 shadow-[0_10px_30px_rgba(0,0,0,.6)] backdrop-blur-md partido:absolute partido:bottom-3 partido:left-1/2 partido:mb-0 partido:w-[min(22rem,calc(100%-2rem))] partido:-translate-x-1/2 lg:bottom-6 partido:bg-black/45 partido:p-2`}>
           <motion.button onClick={onPedir} disabled={!total || cerrando} whileTap={{ scale: .97 }}
             className="relative inline-flex min-h-12 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-munich px-5 text-sm font-bold tracking-wide text-crema uppercase shadow-lg transition-colors hover:bg-munich-deep disabled:opacity-40">
             {total > 0 && !cerrando && <span aria-hidden className="brillo-boton absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent" />}
             <PackageCheck size={18} />
             <span className="flex flex-col items-start py-1 leading-tight">
-              <span>{cerrando ? 'Cerrando tu caja…' : 'Pedir mi caja'}</span>
-              <span aria-live="polite" className="text-xs normal-case tracking-normal">Total de la caja · {pesos(importe)}</span>
+              <span>{cerrando ? 'Cerrando tu caja…' : 'Continuar con mi caja'}</span>
+              <span aria-live="polite" className="text-xs normal-case tracking-normal">
+                {total} {total === 1 ? 'unidad' : 'unidades'} · {importe === null ? 'Total a consultar' : `Total ${pesos(importe)}`}
+              </span>
             </span>
           </motion.button>
           <button onClick={onVaciar} disabled={!total || cerrando} aria-label="Vaciar la caja"

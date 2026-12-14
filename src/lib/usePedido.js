@@ -58,7 +58,7 @@ export function mensajePedido(items, { nombre = '', email = '', telefono = '', t
     .filter((g) => g.lista.length)
     .map((g) => `*${g.titulo.toUpperCase()}*\n${g.lista.map((i) => {
       if (i.surtidoCaja) return `• ${i.cantidad} × ${i.nombre}\n  Contenido: ${i.surtidoCaja.join(', ')}`
-      return `• ${i.cantidad} × ${i.nombre}${i.presentacion ? ` (${i.presentacion})` : ''}${i.modeloCaja ? ` · ${i.modeloCaja}` : ''}${i.deCaja ? ` · ${pesos(precioCaja(i.slug) * i.cantidad)}` : ''}`
+      return `• ${i.cantidad} × ${i.nombre}${i.presentacion ? ` (${i.presentacion})` : ''}${i.modeloCaja ? ` · ${i.modeloCaja}` : ''}${i.deCaja && precioCaja(i.slug) !== null ? ` · ${pesos(precioCaja(i.slug) * i.cantidad)}` : ''}`
     }).join('\n')}`)
     .join('\n\n')
 

@@ -1,18 +1,17 @@
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { ChefHat, ChevronDown, Download, MessageCircle, Plus, Search, ShoppingBag } from 'lucide-react'
-import PanelSumate, { BotonMas, ContenidoSumate } from './PanelSumate'
+import { ChefHat, Download, MessageCircle, Search, ShoppingBag } from 'lucide-react'
 import { IconoInstagram } from './Instagram'
-import { categorias, marca } from '../data/seed'
-import { irA, irACategoria, pausarScroll } from '../lib/scroll'
+import { marca } from '../data/seed'
+import { paginas } from '../data/paginas'
+import { pausarScroll } from '../lib/scroll'
 import { linkWhatsApp } from '../lib/usePedido'
 
 const enlaces = [
-  { t: 'Catálogo', id: 'catalogo', ir: () => irA('#categorias', -30) },
-  { t: 'Recetas', id: 'recetas', icono: ChefHat, ir: () => irA('#recetas', -100) },
-  { t: 'Food Truck', id: 'foodtruck', ir: () => irA('#foodtruck', -110) },
-  { t: 'Historia', id: 'historia', ir: () => irA('#historia', -80) },
-  { t: 'Contacto', id: 'contacto', ir: () => irA('#contacto', -80) },
+  { t: 'Catálogo', id: 'catalogo' },
+  { t: 'Recetas', id: 'recetas', icono: ChefHat },
+  { t: 'Food Truck', id: 'foodtruck' },
+  { t: 'Contacto', id: 'contacto' },
 ]
 
 // Tres líneas que se convierten en una cruz
@@ -28,29 +27,11 @@ function Hamburguesa({ abierto, onClick }) {
   )
 }
 
-export default function Header({ total, listo, onBuscar, onPedido }) {
+export default function Header({ total, onBuscar, onPedido, vista }) {
   const { scrollY } = useScroll()
   const [solido, setSolido] = useState(false)
   const [menu, setMenu] = useState(false)
-  const [productos, setProductos] = useState(false)
-  const [seccion, setSeccion] = useState(null)
-  const [sumate, setSumate] = useState(false)
-  const [sumateMenu, setSumateMenu] = useState(false)
   useMotionValueEvent(scrollY, 'change', (v) => setSolido(v > 60))
-
-  // Marca en el menú la sección que se está viendo
-  useEffect(() => {
-    if (!listo) return
-    const io = new IntersectionObserver(
-      (es) => es.forEach((e) => { if (e.isIntersecting) setSeccion(e.target.id === 'top' ? null : e.target.id === 'categorias' ? 'catalogo' : e.target.id) }),
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    ;['top', 'categorias', 'catalogo', 'recetas', 'foodtruck', 'historia', 'contacto'].forEach((id) => {
-      const el = document.getElementById(id)
-      if (el) io.observe(el)
-    })
-    return () => io.disconnect()
-  }, [listo])
 
   // Menú abierto: frena el scroll de atrás y cierra con Escape
   useEffect(() => {
@@ -66,7 +47,7 @@ export default function Header({ total, listo, onBuscar, onPedido }) {
     }
   }, [menu])
 
-  const irDesdeMenu = (ir) => { setMenu(false); setProductos(false); setTimeout(ir, 80) }
+  const activa = (id) => vista === id
   const fila = 'flex min-h-16 w-full items-center justify-between border-b border-white/10 py-3 text-left font-display text-[1.9rem] leading-none transition active:text-oro'
 
   return (
@@ -78,14 +59,14 @@ export default function Header({ total, listo, onBuscar, onPedido }) {
         className={`fixed inset-x-0 top-0 z-40 transition-colors duration-500 ${solido ? 'border-b border-white/5 bg-humo lg:bg-humo/85 lg:backdrop-blur-xl' : ''}`}
       >
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-2 px-3 sm:px-4 md:h-24 md:gap-4 md:px-8">
-          <button onClick={() => irA('#top', 0)} className="min-w-0 shrink transition-transform duration-300 hover:scale-105" aria-label="Inicio">
+          <a href={paginas.inicio.ruta} className="min-w-0 shrink transition-transform duration-300 hover:scale-105" aria-label="Inicio">
             <img src={marca.logo} alt="Nuevo Munich" className={`w-auto max-w-full transition-all duration-500 ${solido ? 'h-14 md:h-16' : 'h-16 md:h-20'}`} />
-          </button>
+          </a>
 
           <nav className="hidden items-center gap-5 xl:gap-9 lg:flex" aria-label="Principal">
             {enlaces.map((e) => (
-              <button key={e.id} onClick={() => { setSumate(false); e.ir() }} aria-current={seccion === e.id ? 'true' : undefined}
-                className={`group relative flex items-center gap-1.5 py-2 font-display text-xl tracking-wide whitespace-nowrap transition duration-300 hover:-translate-y-0.5 hover:text-oro xl:text-[1.4rem] ${seccion === e.id ? 'text-oro' : 'text-crema'}`}>
+              <a key={e.id} href={paginas[e.id].ruta} aria-current={activa(e.id) ? 'page' : undefined}
+                className={`group relative flex items-center gap-1.5 py-2 font-display text-xl tracking-wide whitespace-nowrap transition duration-300 hover:-translate-y-0.5 hover:text-oro xl:text-[1.4rem] ${activa(e.id) ? 'text-oro' : 'text-crema'}`}>
                 {e.id === 'recetas' ? (
                   <span><span className="recetas-inicial">R<span className="gorro-chef" aria-hidden="true">
                     <span className="gorro-chef__copa" />
@@ -94,10 +75,17 @@ export default function Header({ total, listo, onBuscar, onPedido }) {
                   </span></span>ecetas</span>
                 ) : e.t}
                 <span className="absolute inset-x-0 bottom-0 h-0.5 origin-center scale-x-0 rounded-full bg-oro transition-transform duration-300 ease-out group-hover:scale-x-100" />
-                {seccion === e.id && <motion.span layoutId="menu-activo" className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-oro" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
-              </button>
+                {activa(e.id) && <motion.span layoutId="menu-activo" className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-oro" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />}
+              </a>
             ))}
-            <BotonMas abierto={sumate} onClick={() => setSumate((v) => !v)} />
+            <a href={paginas.negocios.ruta} aria-label="Sumate a la familia Nuevo Munich" aria-current={activa('negocios') ? 'page' : undefined}
+              className="group relative inline-flex h-10 shrink-0 items-center justify-center rounded-full border-2 border-oro/70 px-4 text-sm font-bold text-oro transition hover:bg-oro hover:text-humo focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-oro aria-[current=page]:bg-oro aria-[current=page]:text-humo">
+              Sumate
+              <span aria-hidden="true"
+                className="pointer-events-none invisible absolute top-full left-1/2 z-10 mt-2 -translate-x-1/2 rounded-xl border border-oro/40 bg-carbon px-4 py-2 text-sm font-normal whitespace-nowrap text-crema shadow-lg group-hover:visible group-focus-visible:visible">
+                Sumate a la familia <em className="text-oro">Nuevo Munich.</em>
+              </span>
+            </a>
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -123,7 +111,6 @@ export default function Header({ total, listo, onBuscar, onPedido }) {
         </div>
       </motion.header>
 
-      <AnimatePresence>{sumate && <PanelSumate key="sumate" onCerrar={() => setSumate(false)} />}</AnimatePresence>
 
       <AnimatePresence>
         {menu && (
@@ -137,41 +124,15 @@ export default function Header({ total, listo, onBuscar, onPedido }) {
             </div>
 
             <nav className="mx-auto my-auto w-full max-w-xl py-4" aria-label="Menú principal">
-              <button onClick={() => setProductos((v) => !v)} aria-expanded={productos} className={`${fila} ${productos ? 'text-oro' : 'text-crema'}`}>
-                Productos <ChevronDown size={24} className={`shrink-0 transition-transform duration-300 ${productos ? 'rotate-180' : ''}`} />
-              </button>
-              <AnimatePresence initial={false}>
-                {productos && (
-                  <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: .28 }} className="overflow-hidden border-b border-white/10">
-                    {categorias.map((c) => (
-                      <li key={c.slug}>
-                        <button onClick={() => irDesdeMenu(() => irACategoria(c.slug))} className="flex min-h-12 w-full items-center py-2 text-left text-lg text-crema/90 active:text-oro">
-                          <span aria-hidden className="mr-3 h-px w-5 bg-oro" />{c.nombre}
-                        </button>
-                      </li>
-                    ))}
-                  </motion.ul>
-                )}
-              </AnimatePresence>
-              {enlaces.filter((e) => e.id !== 'catalogo').map((e) => (
-                <button key={e.id} onClick={() => irDesdeMenu(e.ir)} aria-current={seccion === e.id ? 'true' : undefined}
-                  className={`${fila} ${seccion === e.id ? 'text-oro' : 'text-crema'}`}>
+              {enlaces.map((e) => (
+                <a key={e.id} href={paginas[e.id].ruta} aria-current={activa(e.id) ? 'page' : undefined}
+                  className={`${fila} ${activa(e.id) ? 'text-oro' : 'text-crema'}`}>
                   <span className="flex items-center gap-3">{e.t}{e.icono && <e.icono size={26} className="text-oro" aria-hidden />}</span>
-                </button>
+                </a>
               ))}
-              <button onClick={() => setSumateMenu((v) => !v)} aria-expanded={sumateMenu} className={`${fila} ${sumateMenu ? 'text-oro' : 'text-crema'}`}>
-                <span>Sumate a la familia</span>
-                <motion.span animate={{ rotate: sumateMenu ? 135 : 0 }} transition={{ type: 'spring', stiffness: 260, damping: 16 }}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-oro text-oro"><Plus size={20} strokeWidth={2.6} /></motion.span>
-              </button>
-              <AnimatePresence initial={false}>
-                {sumateMenu && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: .4, ease: [.22, 1, .36, 1] }} className="overflow-hidden border-b border-white/10">
-                    <div className="py-5"><ContenidoSumate compacto /></div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <a href={paginas.negocios.ruta} aria-current={activa('negocios') ? 'page' : undefined} className={fila}>
+                <span>Sumate a la familia <em className="text-oro">Nuevo Munich.</em></span>
+              </a>
             </nav>
 
             <div className="mx-auto w-full max-w-xl shrink-0 space-y-2.5">

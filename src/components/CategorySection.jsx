@@ -3,7 +3,7 @@ import ProductCard from './ProductCard'
 import { marca } from '../data/seed'
 import { Trazo } from './Estilo'
 
-export default function CategorySection({ categoria, productos, numero, onAbrir, onAgregar }) {
+export default function CategorySection({ categoria, productos, numero, onAbrir }) {
   const n = String(numero).padStart(2, '0')
   const ogianco = categoria.slug === 'linea-ogianco'
 
@@ -37,7 +37,7 @@ export default function CategorySection({ categoria, productos, numero, onAbrir,
 
       <div className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-3 xl:grid-cols-4">
         {productos.map((p, i) => (
-          <ProductCard key={p.slug} producto={p} categoria={categoria} index={i} onAbrir={onAbrir} onAgregar={onAgregar} />
+          <ProductCard key={p.slug} producto={p} categoria={categoria} index={i} onAbrir={onAbrir} />
         ))}
       </div>
     </section>

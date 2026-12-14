@@ -1,28 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 
-const surtidoStandard = [
-  { nombre: 'Salame tipo Colonia', slug: 'salames-salame-tipo-colonia' },
-  { nombre: 'Bondiola', slug: 'feteados-bondiola' },
-  { nombre: 'Jamón tipo bávaro cocido', slug: 'feteados-jamon-tipo-bavaro-cocido' },
-  { nombre: 'Lomo horneado y ahumado a las finas hierbas', slug: 'feteados-lomo-horneado-y-ahumado-a-las-finas-hierbas' },
-  { nombre: 'Cracovia', slug: 'especialidades-cracovia' },
-]
-
-export const embutidosCajaMadera = [
-  surtidoStandard[1],
-  { nombre: 'Lomo', slug: surtidoStandard[3].slug },
-]
-export const salameCajaMadera = surtidoStandard[0]
-
-export const opcionesCajaEmpresarial = [
-  { id: 'standard', nombre: 'Caja Navideña Standard', contenido: 'Contiene 5 productos.', surtido: surtidoStandard },
-  { id: 'madera', nombre: 'Caja Navideña de madera con tapa de vidrio', contenido: 'Contiene un vino de calidad, un salame y un embutido (bondiola o lomo).' },
-  { id: 'premium', nombre: 'Caja Navideña Premium de madera con tapa de vidrio', contenido: 'Contiene 7 productos.', surtido: [
-    ...surtidoStandard,
-    { nombre: 'Kassler', slug: 'especialidades-kassler' },
-    { nombre: 'Panceta horneada y ahumada', slug: 'especialidades-panceta-horneada-y-ahumada' },
-  ] },
-]
+import { embutidosCajaMadera, opcionesCajaEmpresarial, salameCajaMadera } from '../data/cajas'
 
 export default function CajaRegalo({ seleccion, onSeleccion, embutido, onEmbutido, onPedir }) {
   const opcion = opcionesCajaEmpresarial[seleccion]

@@ -59,9 +59,9 @@ export default function Negocios() {
       <div className="relative grid items-center gap-10 overflow-hidden rounded-[2rem] border border-white/10 bg-carbon p-7 md:p-14 lg:grid-cols-[1.1fr_.9fr]">
         <div>
           <p className="mb-5 text-[11px] tracking-[.4em] text-oro uppercase">Para negocios · Venta mayorista</p>
-          <h2 className="font-display text-5xl leading-[.92] text-crema md:text-6xl">
+          <h1 className="font-display text-5xl leading-[.92] text-crema md:text-6xl">
             Sumate a la familia<br /><span className="text-oro italic">Nuevo Munich.</span>
-          </h2>
+          </h1>
           <p className="mt-6 max-w-xl font-light text-crema/85">
             Más de 50 años llevando calidad, sabor y confianza a cada cocina. Acompañamos a restaurantes, bares, hamburgueserías,
             pancherías, food trucks y distribuidores que buscan ofrecer productos de primera a sus clientes.

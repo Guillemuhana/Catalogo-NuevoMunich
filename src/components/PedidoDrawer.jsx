@@ -49,7 +49,7 @@ function Opciones({ valor, opciones, onCambio, etiqueta }) {
   )
 }
 
-export default function PedidoDrawer({ pedido, onCerrar }) {
+export default function PedidoDrawer({ pedido, onCaja, onCerrar }) {
   const { items, cambiar, vaciar, total } = pedido
   const [c, setC] = useState(leerCliente)
   const [errores, setErrores] = useState({})
@@ -79,7 +79,7 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
   const tieneCaja = items.some((i) => i.deCaja)
   const hayEmpresarial = items.some((i) => i.surtidoCaja || i.modeloCaja)
   const importeCaja = subtotalCaja(items)
-  const pendiente = Object.values(validar(c))[0]
+  const pendiente = importeCaja === null ? 'Faltan precios. Volvé a cargar la página.' : Object.values(validar(c))[0]
   const mostrarMercadoPago = (tieneCaja || hayEmpresarial) && !pendiente
 
   return (
@@ -123,7 +123,7 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
                         {i.presentacion && <p className="text-xs text-crema/45">{i.presentacion}</p>}
                         {i.modeloCaja && <p className="text-xs text-crema/75">{i.modeloCaja}</p>}
                         {i.surtidoCaja && <p className="mt-1 text-xs text-crema/75">{i.surtidoCaja.join(', ')}</p>}
-                        {i.deCaja && <p className="text-xs text-oro">{pesos(precioCaja(i.slug))} por unidad · {pesos(precioCaja(i.slug) * i.cantidad)}</p>}
+                        {i.deCaja && precioCaja(i.slug) !== null && <p className="text-xs text-oro">{pesos(precioCaja(i.slug))} por unidad · {pesos(precioCaja(i.slug) * i.cantidad)}</p>}
                       </div>
                       <div className="flex items-center rounded-full border border-white/10">
                         <button onClick={() => cambiar(i.id, -1)} className="flex h-8 w-8 items-center justify-center text-crema/60 hover:text-crema" aria-label="Menos"><Minus size={13} /></button>
@@ -207,13 +207,14 @@ export default function PedidoDrawer({ pedido, onCerrar }) {
             )}
             {(tieneCaja || hayEmpresarial) && c.entrega === 'Delivery' && <p className="text-xs text-crema/70">Costo de envío a confirmar por WhatsApp.</p>}
             {hayEmpresarial && <p className="text-xs text-crema/70">Precio final de la caja empresarial a confirmar.</p>}
+            <button type="button" className="w-full py-2 text-sm font-bold text-oro" onClick={onCaja}>Sumar productos a la caja</button>
             <a href={link} onClick={enviar} target="_blank" rel="noreferrer"
               className="flex h-14 items-center justify-center gap-2 rounded-full bg-[#25D366] text-sm font-bold tracking-[.12em] text-humo uppercase transition hover:brightness-110">
               <MessageCircle size={18} /> Enviar pedido por WhatsApp
             </a>
             {pagosOnline && !hayEmpresarial && (!tieneCaja || pendiente) && (
               <p role="status" className="text-xs text-oro">
-                {tieneCaja ? 'Para pagar con Mercado Pago, completá tus datos. ' + pendiente
+                {tieneCaja ? 'Para pagar con Mercado Pago: ' + pendiente
                   : 'Para pagar con Mercado Pago, agregá productos desde Armá tu caja.'}
               </p>
             )}

@@ -20,7 +20,7 @@ const TEXTOS = {
 const ESPERA = new Set(['pendiente', 'en_proceso', 'creado'])
 
 export default function EstadoPedido({ onCerrar, onPagado }) {
-  const id = new URLSearchParams(window.location.search).get('pedido')
+  const id = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('pedido')
   const dialogo = useRef(null)
   const [pedido, setPedido] = useState(null)
   const [error, setError] = useState('')
