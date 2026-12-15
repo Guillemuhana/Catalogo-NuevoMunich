@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import puppeteer from 'puppeteer-core'
 import sharp from 'sharp'
 import { categorias, marca, productos } from '../src/data/seed.js'
+import { mostrarPresentacion } from '../src/lib/presentaciones.js'
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = join(raiz, 'public')
@@ -126,7 +127,7 @@ async function paginaProducto({ p, c, primera }, n) {
           <div class="col izq">
             <p class="p-cat">${esc(c.nombre)}</p>
             <h3 style="color:${acento}">Presentación</h3>
-            <ul class="pres">${p.presentaciones.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+            <ul class="pres">${p.presentaciones.map((x) => `<li>${esc(mostrarPresentacion(x))}</li>`).join('')}</ul>
             ${ing ? `<h4>Ingredientes</h4><p class="ing">${esc(ing)}</p>` : ''}
             ${p.alergenos ? `<p class="alergeno">${esc(p.alergenos)}</p>` : ''}
             ${sellos ? `<div class="sellos">${sellos}</div>` : ''}

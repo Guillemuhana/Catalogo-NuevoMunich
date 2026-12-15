@@ -1,4 +1,3 @@
-import { Package } from 'lucide-react'
 import { motion } from 'motion/react'
 import { marca, productos } from '../data/seed'
 
@@ -48,22 +47,3 @@ export default function Instagram() {
 }
 
 // Pestañas fijas del borde derecho del catálogo.
-export function PestanaInstagram({ onCaja }) {
-  return (
-    <div className="fixed top-1/2 right-0 z-40 flex -translate-y-1/2 flex-col items-end gap-2">
-      <a href={marca.instagram} target="_blank" rel="noreferrer" aria-label="Seguinos en Instagram"
-        className="flex flex-col items-center gap-2 rounded-l-xl bg-gradient-to-b from-[#f9ce34] via-[#ee2a7b] to-[#6228d7] px-1.5 py-3 text-white shadow-lg shadow-black/40 transition-[padding] hover:pr-2.5">
-        <IconoInstagram size={15} />
-        <span className="text-[10px] font-bold tracking-[.2em] uppercase [writing-mode:vertical-rl] rotate-180">Instagram</span>
-      </a>
-      {onCaja && (
-        <button onClick={onCaja} aria-label="Armá tu caja de productos"
-          className="pulso-caja group relative flex flex-col items-center gap-2.5 overflow-hidden rounded-l-2xl bg-gradient-to-b from-[#e8bb7a] via-[#d9a867] to-[#a8743f] px-2 py-4 text-humo shadow-lg shadow-black/40 ring-1 ring-white/20 transition-[padding] duration-300 hover:pr-3.5 md:px-2.5 md:py-5">
-          <span aria-hidden className="brillo-caja pointer-events-none absolute inset-x-0 h-1/3 bg-gradient-to-b from-transparent via-white/40 to-transparent" />
-          <Package size={20} strokeWidth={2.4} className="relative transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
-          <span className="relative text-[12px] font-bold tracking-[.2em] uppercase [writing-mode:vertical-rl] rotate-180 md:text-[13px]">Armá tu caja</span>
-        </button>
-      )}
-    </div>
-  )
-}

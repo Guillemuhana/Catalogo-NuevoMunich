@@ -1,31 +1,28 @@
 import { AnimatePresence, motion, LayoutGroup, MotionConfig } from 'motion/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Check } from 'lucide-react'
 import Header from './components/Header'
 import Hero from './components/Hero'
-import Marquee from './components/Marquee'
 import Categorias from './components/Categorias'
 import CategoryNav from './components/CategoryNav'
 import CategorySection from './components/CategorySection'
 import ProductModal from './components/ProductModal'
 import PedidoDrawer from './components/PedidoDrawer'
+import EstadoPedido from './components/EstadoPedido'
+import { borrarIntento, huellaCheckout, leerIntento } from './lib/checkout'
 import SearchOverlay from './components/SearchOverlay'
-import Historia from './components/Historia'
 import FoodTruck from './components/FoodTruck'
 import Negocios from './components/Negocios'
 import Footer from './components/Footer'
-import Clasicos from './components/Clasicos'
 import ArmaTuCaja from './components/ArmaTuCaja'
 import Recetas from './components/Recetas'
-import NuevoEnvase from './components/NuevoEnvase'
-import Instagram, { PestanaInstagram } from './components/Instagram'
+import Instagram from './components/Instagram'
 import CatalogoPdf from './components/CatalogoPdf'
-import PopupNovedad from './components/PopupNovedad'
-import { BotonBot, Manifiesto, Progreso } from './components/Efectos'
-import { cargarCatalogo, fotosDe, miniatura } from './lib/data'
+import { Progreso } from './components/Efectos'
+import { cargarCatalogo } from './lib/data'
 import { iniciarScroll, pausarScroll } from './lib/scroll'
 import { usePedido } from './lib/usePedido'
 import { marca } from './data/seed'
+import { paginas } from './data/paginas'
 
 function Intro() {
   return (
@@ -37,20 +34,44 @@ function Intro() {
   )
 }
 
-export default function App() {
-  const [data, setData] = useState(null)
-  const [intro, setIntro] = useState(true)
+export default function App({ vistaInicial = 'inicio', datosIniciales = null }) {
+  const [data, setData] = useState(datosIniciales)
+  const [intro, setIntro] = useState(!datosIniciales && vistaInicial === 'inicio')
   const [activa, setActiva] = useState(null)
   const [abierto, setAbierto] = useState(null)
   const [verPedido, setVerPedido] = useState(false)
   const [verBuscar, setVerBuscar] = useState(false)
-  const [toast, setToast] = useState(null)
-  const [vuelos, setVuelos] = useState([])
-  const [verPopup, setVerPopup] = useState(() => location.hash !== '#caja')
-  const [verCaja, setVerCaja] = useState(() => location.hash === '#caja')
-  const cerrarCaja = useCallback(() => setVerCaja(false), [])
-  const cerrarPopup = useCallback(() => setVerPopup(false), [])
+  const [referenciaPago, setReferenciaPago] = useState(() => typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('pedido'))
+  const [verCaja, setVerCaja] = useState(() => typeof location !== 'undefined' && location.hash === '#caja')
+  const vista = vistaInicial
   const pedido = usePedido()
+  const { items: itemsPedido, vaciar } = pedido
+  const cerrarCaja = useCallback(() => setVerCaja(false), [])
+  const abrirCaja = () => { setAbierto(null); setVerCaja(true) }
+  const cerrarEstado = () => {
+    if (!referenciaPago) return
+    const url = new URL(location.href)
+    for (const key of ['pedido', 'collection_id', 'collection_status', 'payment_id', 'status', 'external_reference', 'payment_type', 'merchant_order_id', 'preference_id', 'site_id', 'processing_mode', 'merchant_account_id', 'order_id']) {
+      url.searchParams.delete(key)
+    }
+    history.replaceState(null, '', url)
+    setReferenciaPago(null)
+  }
+
+  const confirmarPedido = useCallback(async (referencia) => {
+    const intento = leerIntento()
+    if (intento?.referencia !== referencia) return
+    const huella = await huellaCheckout(itemsPedido)
+    if (leerIntento()?.referencia !== referencia) return
+    if (huella === intento.carrito) vaciar()
+    borrarIntento(referencia)
+  }, [itemsPedido, vaciar])
+
+  const volverAlInicio = () => {
+    cerrarEstado()
+    if (vista !== 'inicio') location.assign(paginas.inicio.ruta)
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+  }
 
   useEffect(() => iniciarScroll(), [])
   useEffect(() => {
@@ -66,7 +87,7 @@ export default function App() {
   }, [])
 
   const categorias = useMemo(() => (data?.categorias || []).slice().sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)), [data])
-  const productos = useMemo(() => data?.productos || [], [data])
+  const productos = useMemo(() => (data?.productos || []).filter((producto) => !producto.soloPrueba), [data])
   const catMap = useMemo(() => Object.fromEntries(categorias.map((c) => [c.slug, c])), [categorias])
   const porCat = useMemo(() => {
     const m = {}
@@ -84,7 +105,7 @@ export default function App() {
     )
     document.querySelectorAll('[data-seccion]').forEach((s) => io.observe(s))
     return () => io.disconnect()
-  }, [categorias])
+  }, [categorias, vista])
 
   useEffect(() => {
     if (!productos.length) return
@@ -109,15 +130,6 @@ export default function App() {
     document.documentElement.style.overflow = hayOverlay ? 'hidden' : ''
   }, [hayOverlay])
 
-  const agregar = useCallback((producto, presentacion, cantidad = 1, origen) => {
-    pedido.agregar(producto, presentacion, cantidad)
-    // La foto del producto vuela hasta la bolsa
-    const bolsa = document.querySelector('button[aria-label="Mi pedido"]')?.getBoundingClientRect()
-    if (origen && bolsa && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-      setVuelos((v) => [...v, { id: Date.now() + Math.random(), src: miniatura(fotosDe(producto)[0]), origen, bolsa }])
-    setToast({ id: Date.now(), texto: `${cantidad} × ${producto.nombre}` })
-  }, [pedido])
-
   // La caja armada pasa entera al pedido y se abre para completar los datos
   const pedirCaja = useCallback((lineas) => {
     lineas.forEach((l) => pedido.agregar(l.producto, l.presentacion, l.cantidad, { deCaja: true }))
@@ -131,63 +143,54 @@ export default function App() {
     setVerPedido(true)
   }
 
-  useEffect(() => {
-    if (!toast) return
-    const t = setTimeout(() => setToast(null), 2600)
-    return () => clearTimeout(t)
-  }, [toast])
-
   return (
     <MotionConfig reducedMotion="user">
     <div className="grain">
       <AnimatePresence>{intro && <Intro key="intro" />}</AnimatePresence>
-      <AnimatePresence>{data && !intro && verPopup && !verCaja && <PopupNovedad key="popup" onCerrar={cerrarPopup} onAbrirCaja={() => setVerCaja(true)} />}</AnimatePresence>
       <Progreso />
-      {data && <BotonBot />}
-      {data && <PestanaInstagram onCaja={() => setVerCaja(true)} />}
-      {vuelos.map((v) => (
-        <motion.img key={v.id} src={v.src} alt="" aria-hidden
-          initial={{ left: v.origen.left, top: v.origen.top, width: v.origen.width, height: v.origen.height, opacity: 1, borderRadius: 16 }}
-          animate={{ left: v.bolsa.left + 8, top: v.bolsa.top + 8, width: 28, height: 28, opacity: .4, borderRadius: 99 }}
-          transition={{ duration: .75, ease: [.5, 0, .2, 1] }}
-          onAnimationComplete={() => setVuelos((l) => l.filter((x) => x.id !== v.id))}
-          className="pointer-events-none fixed z-[48] object-cover shadow-2xl" />
-      ))}
 
-      <Header total={pedido.total} listo={!!data} onBuscar={() => setVerBuscar(true)} onPedido={() => setVerPedido(true)} />
+      <Header total={pedido.total} onBuscar={() => setVerBuscar(true)} onPedido={() => setVerPedido(true)}
+        vista={referenciaPago ? null : vista} />
 
       {data && (
         <LayoutGroup>
-          <Hero />
-          <Marquee items={categorias.map((c) => c.nombre)} />
-          <Categorias categorias={categorias} />
-          <CatalogoPdf />
-          <NuevoEnvase producto={productos.find((p) => p.nuevo)} onAbrir={setAbierto} />
-          <Clasicos productos={productos} onAbrir={setAbierto} />
-
-          <main id="catalogo" className="mt-16 scroll-mt-20 md:mt-24">
-            <CategoryNav categorias={categorias} activa={activa} conteo={conteo} />
-            <div className="mx-auto max-w-7xl px-5 md:px-8">
-              {categorias.map((c, i) => porCat[c.slug]?.length ? (
-                <CategorySection key={c.slug} categoria={c} productos={porCat[c.slug]} numero={i + 1}
-                  onAbrir={setAbierto} onAgregar={agregar} />
-              ) : null)}
-            </div>
-          </main>
-
-          <Recetas productos={productos} onAbrir={setAbierto} />
-          <Negocios />
-          <FoodTruck />
-          <div className="mt-20 md:mt-32"><Manifiesto /></div>
-          <Historia />
-          <Instagram />
-          <Footer />
+          {referenciaPago ? (
+            <EstadoPedido referencia={referenciaPago} onConfirmado={confirmarPedido} onVolver={(estado) => {
+              if (estado === 'rechazado' || estado === 'cancelado' || estado === 'reembolsado') borrarIntento(referenciaPago)
+              volverAlInicio()
+            }} />
+          ) : vista === 'catalogo' ? (
+            <main id="catalogo" className="pt-24 md:pt-28">
+              <Categorias categorias={categorias} />
+              <CatalogoPdf />
+              <CategoryNav categorias={categorias} activa={activa} conteo={conteo} />
+              <div className="mx-auto max-w-7xl px-5 md:px-8">
+                {categorias.map((c, i) => porCat[c.slug]?.length ? (
+                  <CategorySection key={c.slug} categoria={c} productos={porCat[c.slug]} numero={i + 1}
+                    onAbrir={setAbierto} />
+                ) : null)}
+              </div>
+            </main>
+          ) : vista === 'inicio' ? (
+            <main><Hero onCaja={abrirCaja} /></main>
+          ) : (
+            <main key={vista} className="flow-root pb-16">
+              {vista === 'recetas' && <Recetas productos={productos} onAbrir={setAbierto} />}
+              {vista === 'negocios' && <Negocios />}
+              {vista === 'foodtruck' && <FoodTruck />}
+              {vista === 'contacto' && <><Footer /><Instagram /></>}
+            </main>
+          )}
 
           <AnimatePresence>
             {abierto && (
               <ProductModal key="modal" producto={abierto} categoria={catMap[abierto.categoria]}
                 relacionados={(porCat[abierto.categoria] || []).filter((p) => p.slug !== abierto.slug).slice(0, 8)}
-                onCerrar={() => setAbierto(null)} onAgregar={agregar} onAbrir={setAbierto} />
+                onCerrar={() => setAbierto(null)} onAbrir={setAbierto} onAgregar={(presentacion) => {
+                  pedido.agregar(abierto, presentacion)
+                  setAbierto(null)
+                  setVerPedido(true)
+                }} />
             )}
           </AnimatePresence>
         </LayoutGroup>
@@ -197,23 +200,11 @@ export default function App() {
         {data && verCaja && <ArmaTuCaja key="caja" categorias={categorias} productos={productos} onPedir={pedirCaja}
           onPedirEmpresarial={pedirCajaEmpresarial} onCerrar={cerrarCaja} />}
       </AnimatePresence>
-      <AnimatePresence>{verPedido && <PedidoDrawer key="pedido" pedido={pedido} onCerrar={() => setVerPedido(false)} />}</AnimatePresence>
+      <AnimatePresence>{verPedido && <PedidoDrawer key="pedido" pedido={pedido} onCaja={() => { setVerPedido(false); abrirCaja() }} onCerrar={() => setVerPedido(false)} />}</AnimatePresence>
       <AnimatePresence>
         {verBuscar && <SearchOverlay key="buscar" productos={productos} catMap={catMap} onCerrar={() => setVerBuscar(false)} onAbrir={setAbierto} />}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {toast && !verPedido && (
-          <motion.button key={toast.id} onClick={() => { setToast(null); setVerPedido(true) }}
-            initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-            className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/10 bg-crema py-2 pr-5 pl-2 text-sm text-humo shadow-2xl">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-munich text-crema"><Check size={16} /></span>
-            <span className="max-w-[55vw] truncate">{toast.texto}</span>
-            <span className="text-xs font-bold tracking-wider text-munich uppercase">Ver pedido</span>
-          </motion.button>
-        )}
-      </AnimatePresence>
     </div>
     </MotionConfig>
   )

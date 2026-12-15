@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { Bot, Download, MessageCircle, Phone, Mail, Globe } from 'lucide-react'
+import { Bot, MessageCircle, Phone, Mail, Globe } from 'lucide-react'
 
 const Instagram = ({ size = 16 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" /></svg>
@@ -17,19 +17,18 @@ export default function Footer() {
     { i: Phone, t: 'Teléfono', v: marca.telefono, h: 'tel:+543514998803' },
     { i: Mail, t: 'Email', v: marca.email, h: `mailto:${marca.email}` },
     { i: Instagram, t: 'Instagram', v: marca.instagramUsuario, h: marca.instagram },
-    { i: Download, t: 'Catálogo PDF', v: 'Descargar', h: marca.catalogoPdf, descarga: true },
   ]
   return (
     <footer id="contacto" className="relative overflow-hidden pt-28">
       <div className="mx-auto max-w-7xl px-5 md:px-8">
-        <motion.h2 initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 1, ease: [.22, 1, .36, 1] }}
+        <motion.h1 initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 1, ease: [.22, 1, .36, 1] }}
           className="font-display text-6xl leading-[.9] md:text-[8rem]">
           ¿Hacemos <br /><span className="texto-oro pr-[.08em] italic">tu pedido?</span>
-        </motion.h2>
+        </motion.h1>
 
         <div className="mt-16 grid gap-4 md:grid-cols-3">
-          {links.map(({ i: I, t, v, h, descarga }) => (
-            <a key={t} href={h} {...(descarga ? { download: true } : { target: '_blank', rel: 'noreferrer' })}
+          {links.map(({ i: I, t, v, h }) => (
+            <a key={t} href={h} target="_blank" rel="noreferrer"
               className="group flex min-w-0 items-center gap-5 rounded-3xl border border-white/10 p-5 transition hover:border-munich hover:bg-munich/10 md:p-6">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-crema text-humo transition group-hover:bg-munich group-hover:text-crema"><I size={20} /></span>
               <span className="min-w-0">

@@ -3,6 +3,7 @@
 //   node scripts/generar-seed.mjs > supabase/seed.sql
 
 import { etiquetas } from './nutricion.js'
+import { presentacionesDeVenta, PRODUCTO_PRUEBA_PAGO } from './venta.js'
 
 export const categorias = [
   { slug: 'feteados', nombre: 'Feteados', bajada: 'Listos para servir. 100 g aprox., envasados al vacío.', imagen_url: 'img/categorias/feteados.webp', banner_url: 'img/banners/feteados.webp', orden: 1 },
@@ -35,7 +36,8 @@ const base = (categoria, nombre, presentaciones = [], extra = {}) => ({
 // La etiqueta del envase manda sobre el texto de la web.
 const p = (...args) => {
   const producto = base(...args)
-  return { ...producto, ...etiquetas[producto.slug] }
+  const ficha = { ...producto, ...etiquetas[producto.slug] }
+  return { ...ficha, presentaciones: presentacionesDeVenta(ficha) }
 }
 
 const FET = ['100 g aprox. · al vacío']
@@ -430,6 +432,12 @@ export const productos = [
       'img/productos/especialidades-salchichon-ahumado/1.webp',
       'img/productos/especialidades-salchichon-ahumado/2.webp',
     ],
+  }),
+  p('salames', PRODUCTO_PRUEBA_PAGO.nombre, [PRODUCTO_PRUEBA_PAGO.presentacion], {
+    slug: PRODUCTO_PRUEBA_PAGO.slug,
+    soloPrueba: true,
+    descripcion: 'Artículo temporal para validar un pago de $100. No se entrega mercadería.',
+    imagenes: ['img/marca/logo.webp'],
   }),
 ]
 

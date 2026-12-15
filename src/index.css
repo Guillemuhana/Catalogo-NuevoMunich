@@ -355,13 +355,49 @@ button:is(:hover, :focus-visible) .gorro-chef {
 @keyframes brillo-boton { 0%, 55% { left: -40% } 100% { left: 120% } }
 @media (prefers-reduced-motion: reduce) { .brillo-boton { display: none; } }
 
-/* Pestaña "Armá tu caja": brillo que la recorre de arriba abajo y halo dorado que late */
+/* Brillo y halo dorado del boton para armar la caja */
+@property --angulo-borde-pedido {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.borde-pedido::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 3px;
+  pointer-events: none;
+  background: conic-gradient(from var(--angulo-borde-pedido), #ffbd16, #fff9bc 14%, #ffdc3e 21%, #d28b00 43%, #ffbd16 72%, #fff1a0 88%, #ffbd16);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .borde-pedido::after { animation: girar-borde-pedido 5s linear infinite; }
+}
+
+@keyframes girar-borde-pedido {
+  to { --angulo-borde-pedido: 360deg; }
+}
+
 .brillo-caja { top: -40%; animation: brillo-caja 3.2s ease-in-out infinite; }
 @keyframes brillo-caja { 0%, 50% { top: -40% } 100% { top: 120% } }
-.pulso-caja { animation: pulso-caja 2.6s ease-in-out infinite; }
+.pulso-caja { animation: pulso-caja 3.2s ease-in-out infinite; }
 @keyframes pulso-caja {
-  0%, 100% { box-shadow: 0 10px 15px -3px rgb(0 0 0 / .4), 0 0 0 0 rgb(217 168 103 / .55); }
-  50% { box-shadow: 0 10px 15px -3px rgb(0 0 0 / .4), 0 0 18px 4px rgb(217 168 103 / .55); }
+  0%, 17%, 32%, 100% {
+    transform: scale(1);
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / .4);
+  }
+  9% {
+    transform: scale(1.022);
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / .4), 0 0 18px 3px rgb(217 168 103 / .5);
+  }
+  24% {
+    transform: scale(1.013);
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / .4), 0 0 12px 2px rgb(217 168 103 / .4);
+  }
 }
 @media (prefers-reduced-motion: reduce) { .brillo-caja { display: none; } .pulso-caja { animation: none; } }
 

@@ -1,0 +1,9 @@
+.playwright-mcp
+.tmp-arca
+Comprobante-demo-*.pdf
+supabase
+docs
+dist
+dist-ssr
+.env*
+node_modules

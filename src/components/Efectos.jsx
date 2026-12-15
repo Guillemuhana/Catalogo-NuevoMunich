@@ -1,4 +1,4 @@
-import { AnimatePresence, animate, motion, useInView, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { marca } from '../data/seed'
@@ -108,33 +108,13 @@ export function BotonBot() {
   )
 }
 
-function Numero({ valor }) {
-  const ref = useRef(null)
-  const visto = useInView(ref, { once: true, margin: '-60px' })
-  useEffect(() => {
-    if (!visto) return undefined
-    const c = animate(0, valor, {
-      duration: 2.2, ease: [.16, 1, .3, 1],
-      onUpdate: (v) => { if (ref.current) ref.current.textContent = Math.round(v).toLocaleString('es-AR') },
-    })
-    return () => c.stop()
-  }, [visto, valor])
-  return <span ref={ref}>{valor.toLocaleString('es-AR')}</span>
-}
-
 function PalabraLuz({ children, progreso, desde, hasta }) {
   const opacity = useTransform(progreso, [desde, hasta], [.16, 1])
   return <><motion.span style={{ opacity }} className="inline-block">{children}</motion.span>{' '}</>
 }
 
 const MANIFIESTO = 'En Nuevo Munich, cada bocado cuenta una historia. Nuestros fiambres son elaborados siguiendo las recetas originales traídas por los inmigrantes centroeuropeos.'
-const DATOS = [
-  { n: 5700000, t: 'Salchichas servidas' },
-  { n: 150, t: 'Puntos de venta' },
-  { n: 15, t: 'Puntos de distribución nacional' },
-]
 
-// Texto que se enciende palabra por palabra al bajar, y contadores con los datos del sitio.
 export function Manifiesto() {
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start .85', 'end .55'] })
@@ -147,14 +127,6 @@ export function Manifiesto() {
             <PalabraLuz key={`${p}${i}`} progreso={scrollYProgress} desde={i / palabras.length} hasta={(i + 3) / palabras.length}>{p}</PalabraLuz>
           ))}
         </p>
-        <div className="mt-14 grid gap-8 border-t border-white/10 pt-10 sm:grid-cols-3 md:mt-20">
-          {DATOS.map((d) => (
-            <div key={d.t}>
-              <p className="texto-oro font-display text-5xl leading-none md:text-6xl"><Numero valor={d.n} /></p>
-              <p className="mt-2 text-sm text-crema/70">{d.t}</p>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   )

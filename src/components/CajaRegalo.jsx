@@ -1,28 +1,10 @@
 import { ArrowUpRight } from 'lucide-react'
 
-const surtidoStandard = [
-  { nombre: 'Salame tipo Colonia', slug: 'salames-salame-tipo-colonia' },
-  { nombre: 'Bondiola', slug: 'feteados-bondiola' },
-  { nombre: 'Jamón tipo bávaro cocido', slug: 'feteados-jamon-tipo-bavaro-cocido' },
-  { nombre: 'Lomo horneado y ahumado a las finas hierbas', slug: 'feteados-lomo-horneado-y-ahumado-a-las-finas-hierbas' },
-  { nombre: 'Cracovia', slug: 'especialidades-cracovia' },
-]
+import { embutidosCajaMadera, imagenCajaMadera, opcionesCajaEmpresarial, salameCajaMadera } from '../data/cajas'
+import { pesos, precioCaja } from '../lib/preciosCaja'
 
-export const embutidosCajaMadera = [
-  surtidoStandard[1],
-  { nombre: 'Lomo', slug: surtidoStandard[3].slug },
-]
-export const salameCajaMadera = surtidoStandard[0]
-
-export const opcionesCajaEmpresarial = [
-  { id: 'standard', nombre: 'Caja Navideña Standard', contenido: 'Contiene 5 productos.', surtido: surtidoStandard },
-  { id: 'madera', nombre: 'Caja Navideña de madera con tapa de vidrio', contenido: 'Contiene un vino de calidad, un salame y un embutido (bondiola o lomo).' },
-  { id: 'premium', nombre: 'Caja Navideña Premium de madera con tapa de vidrio', contenido: 'Contiene 7 productos.', surtido: [
-    ...surtidoStandard,
-    { nombre: 'Kassler', slug: 'especialidades-kassler' },
-    { nombre: 'Panceta horneada y ahumada', slug: 'especialidades-panceta-horneada-y-ahumada' },
-  ] },
-]
+const slugCaja = (id, embutido) =>
+  `caja-empresarial-${id}${id === 'madera' ? `-${embutido}` : ''}`
 
 export default function CajaRegalo({ seleccion, onSeleccion, embutido, onEmbutido, onPedir }) {
   const opcion = opcionesCajaEmpresarial[seleccion]
@@ -32,9 +14,11 @@ export default function CajaRegalo({ seleccion, onSeleccion, embutido, onEmbutid
     embutidosCajaMadera.find(({ slug }) => slug === embutido).nombre,
   ]
   const pedir = () => onPedir({
-    slug: `caja-empresarial-${opcion.id}${opcion.id === 'madera' ? `-${embutido}` : ''}`,
+    slug: slugCaja(opcion.id, embutido),
     nombre: opcion.nombre,
-    imagen_url: `img/marca/caja-empresarial-${opcion.id}.webp`,
+    imagen_url: opcion.id === 'madera'
+      ? imagenCajaMadera[embutido]
+      : `img/marca/caja-empresarial-${opcion.id}.webp`,
     surtidoCaja: surtido,
   })
 
@@ -45,16 +29,20 @@ export default function CajaRegalo({ seleccion, onSeleccion, embutido, onEmbutid
       </p>
       <fieldset className="space-y-2">
         <legend className="mb-2 text-sm font-bold text-crema/80">Elegí tu caja navideña</legend>
-        {opcionesCajaEmpresarial.map(({ nombre, contenido }, indice) => (
-          <label key={nombre} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition hover:border-oro/70 ${seleccion === indice ? 'border-oro bg-oro/10' : 'border-crema/20'}`}>
-            <input type="radio" name="caja-navidena" checked={seleccion === indice} onChange={() => onSeleccion(indice)}
-              className="mt-1 size-4 shrink-0 accent-oro" />
-            <span>
-              <span className="block text-sm font-bold text-crema">Opción {indice + 1} · {nombre}</span>
-              <span className="mt-1 block text-sm text-crema/75">{contenido}</span>
-            </span>
-          </label>
-        ))}
+        {opcionesCajaEmpresarial.map(({ id, nombre, contenido }, indice) => {
+          const precio = precioCaja(slugCaja(id, embutido))
+          return (
+            <label key={nombre} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition hover:border-oro/70 ${seleccion === indice ? 'border-oro bg-oro/10' : 'border-crema/20'}`}>
+              <input type="radio" name="caja-navidena" checked={seleccion === indice} onChange={() => onSeleccion(indice)}
+                className="mt-1 size-4 shrink-0 accent-oro" />
+              <span>
+                <span className="block text-sm font-bold text-crema">Opción {indice + 1} · {nombre}</span>
+                <span className="mt-1 block text-sm text-crema/75">{contenido}</span>
+                <span className="mt-1 block text-sm font-bold text-oro">{precio === null ? 'Precio a consultar' : pesos(precio)}</span>
+              </span>
+            </label>
+          )
+        })}
       </fieldset>
       {seleccion === 1 && (
         <label className="mt-4 block text-sm font-bold text-crema">

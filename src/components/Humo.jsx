@@ -1,16 +1,16 @@
 import { useEffect, useRef } from 'react'
 
 // Humo que sube de los panchos de la foto principal (solo de los panchos, no del envase).
-// Hay dos fotos: la de celular (original 4:3) y la de pantalla ancha (16:9 con fondo extendido).
+// La foto de celular tiene una extensión superior de 256 px para el encabezado.
 // focos: dónde está cada pancho (fracción del ancho y del alto) y su dispersión.
 // escala: tamaño del humo relativo al ancho de la foto (en la ancha los panchos ocupan menos).
 const FOTOS = {
   movil: {
-    ancho: 1280, alto: 960, escala: 1,
+    ancho: 1280, alto: 1216, escala: 1,
     focos: [
-      { x: .12, y: .26, dx: .04, dy: .05 },
-      { x: .26, y: .33, dx: .04, dy: .05 },
-      { x: .40, y: .34, dx: .04, dy: .05 },
+      { x: .12, y: (256 + 960 * .26) / 1216, dx: .04, dy: .04 },
+      { x: .26, y: (256 + 960 * .33) / 1216, dx: .04, dy: .04 },
+      { x: .40, y: (256 + 960 * .34) / 1216, dx: .04, dy: .04 },
     ],
   },
   ancha: {

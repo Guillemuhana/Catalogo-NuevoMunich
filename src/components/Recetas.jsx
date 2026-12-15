@@ -93,7 +93,7 @@ export default function Recetas({ productos, onAbrir }) {
       <div className="mb-8 flex flex-col gap-5 md:mb-12 md:flex-row md:items-end md:justify-between">
         <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: .7 }}>
           <p className="mb-3 flex items-center gap-2.5 text-[11px] tracking-[.4em] text-celeste uppercase"><ChefHat size={18} /> Rincón del Chef</p>
-          <TituloPincel bajada="Sabor que se disfruta">Recetas</TituloPincel>
+          <TituloPincel as="h1" bajada="Sabor que se disfruta">Recetas</TituloPincel>
           <p className="mt-4 max-w-xl font-light text-crema/80">Ideas de nuestra cocina para disfrutar los productos Nuevo Munich en casa.</p>
         </motion.div>
         <a href={marca.instagram} target="_blank" rel="noreferrer"

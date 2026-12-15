@@ -1,6 +1,6 @@
 # Nuevo Munich · Catálogo de productos
 
-Catálogo online de Nuevo Munich, fiambres artesanales de Córdoba desde 1972. Muestra 38 productos en 7 categorías y arma pedidos que se envían por WhatsApp. No muestra precios ni cobra online.
+Catálogo online de Nuevo Munich, fiambres artesanales de Córdoba desde 1972. Muestra 38 productos en 7 categorías. El pago online usa Mercado Pago Checkout Pro con Orders API y requiere precios definitivos.
 
 - **Producción:** <https://catalogo-nuevo-munich.vercel.app>
 - **Repositorio:** <https://github.com/Guillemuhana/Catalogo-NuevoMunich>
@@ -25,12 +25,21 @@ No hay que configurar nada: sin `.env`, la app usa el catálogo local de [src/da
 | `npm run lint` | Revisa el código con oxlint |
 | `npm run catalogo` | Regenera el PDF, su tapa y sus datos ([detalle](docs/integraciones.md#catálogo-pdf)) |
 
+## SEO y publicación
+
+El modo privado conserva el candado y agrega `noindex` al HTML. Para publicar el catálogo abierto, configurá `VITE_CATALOGO_PUBLICO=true` en Production de Vercel y generá un nuevo despliegue con `npm run build`. Las vistas previas de Vercel se compilan en modo privado.
+
+El dominio canónico es `https://catalogo-nuevo-munich.vercel.app`. Si se publica en otro dominio, configurá `VITE_SEO_ORIGIN` con el origen HTTPS definitivo. La compilación pública genera el HTML de las seis secciones, `robots.txt` y `sitemap.xml`. El HTML inicial usa los datos versionados de `src/data/seed.js`; el navegador consulta los datos configurados al cargar.
+
+Una vez publicado, verificá la propiedad del dominio en Google Search Console y enviá `/sitemap.xml`. Las fichas que se abren con `#p=slug` forman parte de la página del catálogo.
+
 ## Documentación
 
 | Guía | Para qué sirve |
 | --- | --- |
 | [Editar el contenido](docs/contenido.md) | Productos, fotos, tablas nutricionales, recetas, teléfonos y textos |
 | [Arquitectura](docs/arquitectura.md) | Estructura del código, flujo de datos, pedido y componentes |
+| [Checkout y pedidos online](docs/checkout.md) | Mercado Pago y entrega de pedidos al CRM |
 | [Integraciones y despliegue](docs/integraciones.md) | WhatsApp, catálogo PDF, Vercel, Supabase y n8n |
 
 ## Qué incluye el sitio
