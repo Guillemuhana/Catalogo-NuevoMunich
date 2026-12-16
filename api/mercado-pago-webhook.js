@@ -8,32 +8,17 @@ function firmaValida(req, id) {
   const requestId = req.headers['x-request-id']
   const signature = req.headers['x-signature']
   const secreto = (secretoMP() ?? '').trim()
-  if (typeof signature !== 'string' || !secreto) {
-    console.warn('[mp-webhook] firma', { paso: 'sin_signature_o_secreto' })
-    return false
-  }
+  if (typeof signature !== 'string' || !secreto) return false
   const partes = Object.fromEntries(signature.split(',').map((s) => s.trim().split('=', 2)))
-  if (!/^\d{10,13}$/.test(partes.ts) || !/^[a-f0-9]{64}$/i.test(partes.v1)) {
-    console.warn('[mp-webhook] firma', { paso: 'formato_signature' })
-    return false
-  }
-  const recibida = Buffer.from(partes.v1, 'hex')
-  const rid = typeof requestId === 'string' ? `request-id:${requestId};` : ''
-  const variantes = {
-    id_minuscula: `id:${id.toLowerCase()};${rid}ts:${partes.ts};`,
-    id_original: `id:${id};${rid}ts:${partes.ts};`,
-    id_minuscula_sin_rid: `id:${id.toLowerCase()};ts:${partes.ts};`,
-    id_original_sin_rid: `id:${id};ts:${partes.ts};`,
-  }
-  for (const [nombre, manifiesto] of Object.entries(variantes)) {
-    const esperado = createHmac('sha256', secreto).update(manifiesto).digest()
-    if (timingSafeEqual(esperado, recibida)) {
-      console.info('[mp-webhook] firma ok', { variante: nombre })
-      return true
-    }
-  }
-  console.warn('[mp-webhook] firma', { paso: 'ninguna_variante_coincide', largoSecreto: secreto.length })
-  return false
+  if (!/^\d{10,13}$/.test(partes.ts) || !/^[a-f0-9]{64}$/i.test(partes.v1)) return false
+  // Mercado Pago firma con el data.id original; si falta x-request-id se omite del manifiesto
+  const manifiesto = `id:${id};` +
+    (typeof requestId === 'string' ? `request-id:${requestId};` : '') +
+    `ts:${partes.ts};`
+  const esperado = createHmac('sha256', secreto).update(manifiesto).digest()
+  const valida = timingSafeEqual(esperado, Buffer.from(partes.v1, 'hex'))
+  if (!valida) console.warn('[mp-webhook] firma inválida')
+  return valida
 }
 
 function estadoConfirmado(orden, pedido) {
